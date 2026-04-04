@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { X, BookOpen, Camera, Plus } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 type EntryType = "sale" | "expense";
 type PaymentMethod = "bank" | "cash";
@@ -25,8 +27,27 @@ const NewEntryScreen = ({ defaultType = "sale", onClose, onSave }: NewEntryScree
   const [selectedSource, setSelectedSource] = useState("Consulting");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("bank");
   const [notes, setNotes] = useState("");
+  const [saving, setSaving] = useState(false);
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    if (!amount || parseFloat(amount) <= 0) {
+      toast.error("Please enter a valid amount");
+      return;
+    }
+    setSaving(true);
+    const { error } = await supabase.from("transactions").insert({
+      type,
+      amount: parseFloat(amount),
+      source: selectedSource,
+      payment_method: paymentMethod,
+      notes: notes || null,
+    });
+    setSaving(false);
+    if (error) {
+      toast.error("Failed to save transaction");
+      return;
+    }
+    toast.success("Transaction saved!");
     onSave({ type, amount, source: selectedSource, paymentMethod, notes });
   };
 
