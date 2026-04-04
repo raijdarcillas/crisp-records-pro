@@ -202,10 +202,11 @@ const NewEntryScreen = ({ defaultType = "sale", onClose, onSave }: NewEntryScree
       <div className="fixed bottom-0 left-0 right-0 bg-background p-5 pt-2">
         <button
           onClick={handleSave}
-          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 text-base font-bold text-primary-foreground shadow-lg transition-transform active:scale-[0.98]"
+          disabled={saving}
+          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 text-base font-bold text-primary-foreground shadow-lg transition-transform active:scale-[0.98] disabled:opacity-60"
         >
           <BookOpen className="h-5 w-5" />
-          Save Transaction
+          {saving ? "Saving..." : "Save Transaction"}
         </button>
       </div>
     </motion.div>
