@@ -23,8 +23,10 @@ interface AuthContextType {
   user: User | null;
   profile: Profile | null;
   loading: boolean;
+  needsOnboarding: boolean;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
+  completeOnboarding: () => void;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -32,8 +34,10 @@ const AuthContext = createContext<AuthContextType>({
   user: null,
   profile: null,
   loading: true,
+  needsOnboarding: false,
   signOut: async () => {},
   refreshProfile: async () => {},
+  completeOnboarding: () => {},
 });
 
 export const useAuth = () => useContext(AuthContext);
@@ -42,6 +46,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [onboardingDone, setOnboardingDone] = useState(false);
 
   const fetchProfile = async (userId: string) => {
     const { data } = await supabase
@@ -97,6 +102,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setProfile(null);
   };
 
+  const needsOnboarding = !!session && !!profile && !profile.business_name && !onboardingDone;
+  const completeOnboarding = () => setOnboardingDone(true);
+
   return (
     <AuthContext.Provider
       value={{
@@ -104,8 +112,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         user: session?.user ?? null,
         profile,
         loading,
+        needsOnboarding,
         signOut,
         refreshProfile,
+        completeOnboarding,
       }}
     >
       {children}
