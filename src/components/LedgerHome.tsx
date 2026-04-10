@@ -1,4 +1,4 @@
-import { FileText, ClipboardList, ArrowRight, TrendingUp, TrendingDown, Pencil, Trash2 } from "lucide-react";
+import { FileText, ClipboardList, ArrowRight, TrendingUp, TrendingDown, Pencil, Trash2, AlertTriangle } from "lucide-react";
 import { motion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWeeklyStats, useRecentTransactions, Transaction } from "@/hooks/useTransactions";
@@ -23,6 +23,7 @@ const LedgerHome = ({ onMadeSale, onRecordExpense, onEditTransaction }: LedgerHo
   const recentGroups = useRecentTransactions();
   const queryClient = useQueryClient();
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const businessName = profile?.business_name || "Your Business";
   const nameParts = businessName.split(" ");
@@ -38,6 +39,7 @@ const LedgerHome = ({ onMadeSale, onRecordExpense, onEditTransaction }: LedgerHo
   allCats.forEach((c) => { catIconMap[c.name] = c.icon; });
 
   const handleDelete = async (id: string) => {
+    setConfirmDeleteId(null);
     setDeletingId(id);
     const { error } = await supabase.from("transactions").delete().eq("id", id);
     if (error) {
@@ -190,7 +192,7 @@ const LedgerHome = ({ onMadeSale, onRecordExpense, onEditTransaction }: LedgerHo
                               <Pencil className="h-3.5 w-3.5" />
                             </button>
                             <button
-                              onClick={(e) => { e.stopPropagation(); handleDelete(t.id); }}
+                              onClick={(e) => { e.stopPropagation(); setConfirmDeleteId(t.id); }}
                               disabled={deletingId === t.id}
                               className="flex h-7 w-7 items-center justify-center rounded-lg bg-secondary text-muted-foreground hover:text-destructive transition-colors disabled:opacity-50"
                             >
