@@ -7,8 +7,9 @@ import {
 } from "lucide-react";
 import { CURRENCIES, CurrencyInfo } from "@/lib/currency";
 import {
-  Category, DEFAULT_SALES_CATEGORIES, DEFAULT_EXPENSE_CATEGORIES, getIconComponent,
+  Category, DEFAULT_SALES_CATEGORIES, DEFAULT_EXPENSE_CATEGORIES,
 } from "@/lib/categories";
+import OnboardingCategoryStep from "@/components/OnboardingCategoryStep";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
@@ -37,10 +38,8 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
   const [ownerName, setOwnerName] = useState("");
   const [location, setLocation] = useState("");
   const [currency, setCurrency] = useState("PHP");
-  const [salesCategories, setSalesCategories] = useState<Category[]>([...DEFAULT_SALES_CATEGORIES]);
-  const [expenseCategories, setExpenseCategories] = useState<Category[]>([...DEFAULT_EXPENSE_CATEGORIES]);
-  const [newSalesCat, setNewSalesCat] = useState("");
-  const [newExpenseCat, setNewExpenseCat] = useState("");
+  const [salesCategories, setSalesCategories] = useState<Category[]>([]);
+  const [expenseCategories, setExpenseCategories] = useState<Category[]>([]);
 
   const inputRef = useRef<HTMLInputElement>(null);
 
