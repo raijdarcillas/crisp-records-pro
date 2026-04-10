@@ -1,7 +1,9 @@
-import { CheckCircle2, TrendingUp } from "lucide-react";
+import { CheckCircle2, TrendingUp, TrendingDown } from "lucide-react";
 import { motion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { formatCurrency } from "@/lib/currency";
+import { useDailyEarnings } from "@/hooks/useTransactions";
+
 interface SuccessScreenProps {
   amount: string;
   type: "sale" | "expense";
@@ -12,6 +14,18 @@ const SuccessScreen = ({ amount, type, onViewLedger }: SuccessScreenProps) => {
   const { profile } = useAuth();
   const cc = (profile as any)?.currency ?? "PHP";
   const displayAmount = formatCurrency(parseFloat(amount || "0"), cc);
+  const { todayRevenue, todayExpenses, todayProfit, barData } = useDailyEarnings();
+
+  // Compare today vs yesterday (barData[5] = yesterday, barData[6] = today)
+  const yesterdayRevenue = barData[5] ?? 0;
+  const todayRev = barData[6] ?? 0;
+  const changePercent = yesterdayRevenue > 0
+    ? Math.round(((todayRev - yesterdayRevenue) / yesterdayRevenue) * 100)
+    : 0;
+  const isUp = changePercent >= 0;
+
+  const summaryAmount = type === "sale" ? todayRevenue : todayExpenses;
+  const summaryLabel = type === "sale" ? "earned" : "spent";
 
   return (
     <motion.div
@@ -43,15 +57,25 @@ const SuccessScreen = ({ amount, type, onViewLedger }: SuccessScreenProps) => {
           className="mt-8 rounded-3xl bg-accent p-6"
         >
           <p className="text-[10px] font-bold uppercase tracking-widest text-primary">
-            Summary
+            Today's Summary
           </p>
           <h3 className="mt-2 text-2xl font-extrabold text-foreground">
-            You {type === "sale" ? "earned" : "spent"} {displayAmount} today
+            You {summaryLabel} {formatCurrency(summaryAmount, cc)} today
           </h3>
-          <p className="mt-2 text-sm text-muted-foreground">
-            A 12% {type === "sale" ? "increase" : "decrease"} compared to yesterday's closing ledger.
-          </p>
-          <TrendingUp className="mt-2 h-16 w-16 text-primary opacity-20" />
+          {type === "sale" && yesterdayRevenue > 0 ? (
+            <p className="mt-2 text-sm text-muted-foreground">
+              {isUp ? "Up" : "Down"} {Math.abs(changePercent)}% compared to yesterday's sales.
+            </p>
+          ) : (
+            <p className="mt-2 text-sm text-muted-foreground">
+              Today's net profit: {formatCurrency(todayProfit, cc)}
+            </p>
+          )}
+          {isUp ? (
+            <TrendingUp className="mt-2 h-16 w-16 text-primary opacity-20" />
+          ) : (
+            <TrendingDown className="mt-2 h-16 w-16 text-destructive opacity-20" />
+          )}
         </motion.div>
       </div>
 
