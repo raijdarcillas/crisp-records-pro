@@ -97,11 +97,7 @@ const InsightsScreen = () => {
             return (
               <div
                 key={`${timeline.option}-${i}`}
-                className={`rounded-lg ${
-                  i >= barData.length - 2
-                    ? "bg-gradient-to-t from-primary to-primary-container"
-                    : "bg-border"
-                }`}
+                className="rounded-lg bg-gradient-to-t from-primary to-primary-container"
                 style={{ height: `${h}px`, flex: 1 }}
               />
             );
