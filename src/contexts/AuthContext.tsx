@@ -102,6 +102,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setProfile(null);
   };
 
+  const needsOnboarding = !!session && !!profile && !profile.business_name && !onboardingDone;
+  const completeOnboarding = () => setOnboardingDone(true);
+
   return (
     <AuthContext.Provider
       value={{
@@ -109,8 +112,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         user: session?.user ?? null,
         profile,
         loading,
+        needsOnboarding,
         signOut,
         refreshProfile,
+        completeOnboarding,
       }}
     >
       {children}
