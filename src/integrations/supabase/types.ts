@@ -14,6 +14,54 @@ export type Database = {
   }
   public: {
     Tables: {
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          business_name: string | null
+          created_at: string
+          display_name: string | null
+          email: string | null
+          expense_categories: string[] | null
+          id: string
+          location: string | null
+          owner_name: string | null
+          phone: string | null
+          sales_categories: string[] | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          business_name?: string | null
+          created_at?: string
+          display_name?: string | null
+          email?: string | null
+          expense_categories?: string[] | null
+          id?: string
+          location?: string | null
+          owner_name?: string | null
+          phone?: string | null
+          sales_categories?: string[] | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          business_name?: string | null
+          created_at?: string
+          display_name?: string | null
+          email?: string | null
+          expense_categories?: string[] | null
+          id?: string
+          location?: string | null
+          owner_name?: string | null
+          phone?: string | null
+          sales_categories?: string[] | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       transactions: {
         Row: {
           amount: number
@@ -23,6 +71,7 @@ export type Database = {
           payment_method: string
           source: string
           type: string
+          user_id: string | null
         }
         Insert: {
           amount: number
@@ -32,6 +81,7 @@ export type Database = {
           payment_method: string
           source: string
           type: string
+          user_id?: string | null
         }
         Update: {
           amount?: number
@@ -41,6 +91,7 @@ export type Database = {
           payment_method?: string
           source?: string
           type?: string
+          user_id?: string | null
         }
         Relationships: []
       }

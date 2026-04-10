@@ -1,11 +1,13 @@
-import { Bell } from "lucide-react";
+import { Bell, LogOut } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
 import bizfriendLogo from "@/assets/bizfriend-logo.png";
 
-interface AppHeaderProps {
-  onMenuClick?: () => void;
-}
+const AppHeader = () => {
+  const { profile, signOut } = useAuth();
+  const initials = profile?.display_name
+    ? profile.display_name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()
+    : "U";
 
-const AppHeader = ({ onMenuClick }: AppHeaderProps) => {
   return (
     <header className="flex items-center justify-between px-5 py-4">
       <div className="flex items-center gap-2.5">
@@ -16,9 +18,13 @@ const AppHeader = ({ onMenuClick }: AppHeaderProps) => {
         <button className="relative flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-muted-foreground">
           <Bell className="h-5 w-5" />
         </button>
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary-container">
-          <span className="text-xs font-bold text-primary-foreground">BA</span>
-        </div>
+        <button
+          onClick={signOut}
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary-container"
+          title="Sign out"
+        >
+          <span className="text-xs font-bold text-primary-foreground">{initials}</span>
+        </button>
       </div>
     </header>
   );

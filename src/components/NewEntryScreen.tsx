@@ -2,6 +2,7 @@ import { useState } from "react";
 import { X, HelpCircle, Utensils, Plane, Package, MoreHorizontal, Camera, CheckCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import bizfriendLogo from "@/assets/bizfriend-logo.png";
 
@@ -28,6 +29,7 @@ const categories = [
 ];
 
 const NewEntryScreen = ({ defaultType = "expense", onClose, onSave }: NewEntryScreenProps) => {
+  const { user } = useAuth();
   const [type] = useState<EntryType>(defaultType);
   const [amount, setAmount] = useState("");
   const [selectedSource, setSelectedSource] = useState("Travel");
@@ -47,6 +49,7 @@ const NewEntryScreen = ({ defaultType = "expense", onClose, onSave }: NewEntrySc
       source: selectedSource,
       payment_method: paymentMethod,
       notes: notes || null,
+      user_id: user?.id,
     });
     setSaving(false);
     if (error) {
