@@ -14,6 +14,7 @@ import CategoryChipEditor from "./CategoryChipEditor";
 
 interface ProfileScreenProps {
   onClose: () => void;
+  inline?: boolean;
 }
 
 const ProfileScreen = ({ onClose }: ProfileScreenProps) => {
