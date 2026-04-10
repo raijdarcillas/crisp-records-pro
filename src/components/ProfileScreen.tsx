@@ -130,7 +130,7 @@ const ProfileScreen = ({ onClose, inline }: ProfileScreenProps) => {
         </Section>
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 bg-background px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3">
+      <div className={`fixed ${inline ? "bottom-16" : "bottom-0"} left-0 right-0 bg-background px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3`}>
         <button
           onClick={handleSave}
           disabled={saving}
@@ -140,6 +140,22 @@ const ProfileScreen = ({ onClose, inline }: ProfileScreenProps) => {
           {saving ? "Saving..." : "Save Changes"}
         </button>
       </div>
+    </>
+  );
+
+  if (inline) {
+    return <div className="flex flex-col min-h-screen bg-background">{content}</div>;
+  }
+
+  return (
+    <motion.div
+      initial={{ x: "100%" }}
+      animate={{ x: 0 }}
+      exit={{ x: "100%" }}
+      transition={{ type: "spring", damping: 30, stiffness: 300 }}
+      className="fixed inset-0 z-50 flex flex-col bg-background"
+    >
+      {content}
     </motion.div>
   );
 };
