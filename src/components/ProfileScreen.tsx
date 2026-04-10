@@ -1,17 +1,16 @@
 import { useState } from "react";
-import { ArrowLeft, Save, User, Building2, MapPin, Phone, Mail, Plus, X } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { ArrowLeft, Save, User, Building2, MapPin, Phone, Mail } from "lucide-react";
+import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { CURRENCIES, getCurrencyInfo } from "@/lib/currency";
 import {
   Category,
-  AVAILABLE_ICONS,
-  getIconComponent,
   DEFAULT_SALES_CATEGORIES,
   DEFAULT_EXPENSE_CATEGORIES,
 } from "@/lib/categories";
+import CategoryChipEditor from "./CategoryChipEditor";
 
 interface ProfileScreenProps {
   onClose: () => void;
