@@ -1,17 +1,16 @@
 import { useState } from "react";
-import { ArrowLeft, Save, User, Building2, MapPin, Phone, Mail, Plus, X } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { ArrowLeft, Save, User, Building2, MapPin, Phone, Mail } from "lucide-react";
+import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { CURRENCIES, getCurrencyInfo } from "@/lib/currency";
 import {
   Category,
-  AVAILABLE_ICONS,
-  getIconComponent,
   DEFAULT_SALES_CATEGORIES,
   DEFAULT_EXPENSE_CATEGORIES,
 } from "@/lib/categories";
+import CategoryChipEditor from "./CategoryChipEditor";
 
 interface ProfileScreenProps {
   onClose: () => void;
@@ -145,138 +144,6 @@ const ProfileScreen = ({ onClose }: ProfileScreenProps) => {
         </button>
       </div>
     </motion.div>
-  );
-};
-
-/* ── Category Chip Editor ── */
-
-const CategoryChipEditor = ({
-  categories,
-  onChange,
-  accentColor,
-}: {
-  categories: Category[];
-  onChange: (cats: Category[]) => void;
-  accentColor: string;
-}) => {
-  const [adding, setAdding] = useState(false);
-  const [newName, setNewName] = useState("");
-  const [newIcon, setNewIcon] = useState("tag");
-  const [editingIdx, setEditingIdx] = useState<number | null>(null);
-
-  const handleAdd = () => {
-    if (!newName.trim()) return;
-    onChange([...categories, { name: newName.trim(), icon: newIcon }]);
-    setNewName("");
-    setNewIcon("tag");
-    setAdding(false);
-  };
-
-  const handleRemove = (idx: number) => {
-    onChange(categories.filter((_, i) => i !== idx));
-  };
-
-  const handleUpdateIcon = (idx: number, iconId: string) => {
-    const updated = [...categories];
-    updated[idx] = { ...updated[idx], icon: iconId };
-    onChange(updated);
-    setEditingIdx(null);
-  };
-
-  return (
-    <div className="rounded-2xl bg-card p-4">
-      <div className="flex flex-wrap gap-2">
-        {categories.map((cat, idx) => {
-          const IconComp = getIconComponent(cat.icon);
-          return (
-            <div key={idx} className="relative group">
-              <button
-                onClick={() => setEditingIdx(editingIdx === idx ? null : idx)}
-                className="flex items-center gap-2 rounded-xl bg-secondary py-2.5 px-3.5 text-xs font-semibold text-foreground transition-all hover:shadow-md"
-              >
-                <IconComp className={`h-4 w-4 ${accentColor}`} />
-                {cat.name}
-              </button>
-              <button
-                onClick={() => handleRemove(idx)}
-                className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-destructive text-destructive-foreground opacity-0 group-hover:opacity-100 transition-opacity"
-              >
-                <X className="h-3 w-3" />
-              </button>
-
-              {/* Icon picker popover */}
-              <AnimatePresence>
-                {editingIdx === idx && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4 }}
-                    className="absolute top-full left-0 z-10 mt-2 w-64 rounded-2xl bg-card p-3 shadow-xl border border-border"
-                  >
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2">
-                      Choose Icon
-                    </p>
-                    <div className="grid grid-cols-6 gap-1.5 max-h-40 overflow-y-auto">
-                      {AVAILABLE_ICONS.map(({ id, icon: Ic }) => (
-                        <button
-                          key={id}
-                          onClick={() => handleUpdateIcon(idx, id)}
-                          className={`flex h-9 w-9 items-center justify-center rounded-xl transition-all ${
-                            cat.icon === id
-                              ? "bg-primary text-primary-foreground"
-                              : "bg-secondary text-muted-foreground hover:bg-muted"
-                          }`}
-                        >
-                          <Ic className="h-4 w-4" />
-                        </button>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          );
-        })}
-
-        {/* Add button / inline form */}
-        {adding ? (
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => {
-                const iconIdx = AVAILABLE_ICONS.findIndex((i) => i.id === newIcon);
-                const nextIdx = (iconIdx + 1) % AVAILABLE_ICONS.length;
-                setNewIcon(AVAILABLE_ICONS[nextIdx].id);
-              }}
-              className="flex h-9 w-9 items-center justify-center rounded-xl bg-secondary text-muted-foreground"
-            >
-              {(() => { const Ic = getIconComponent(newIcon); return <Ic className="h-4 w-4" />; })()}
-            </button>
-            <input
-              autoFocus
-              value={newName}
-              onChange={(e) => setNewName(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleAdd()}
-              placeholder="Name"
-              className="w-24 rounded-xl bg-secondary px-3 py-2 text-xs font-semibold text-foreground outline-none focus:ring-2 focus:ring-primary"
-            />
-            <button onClick={handleAdd} className="rounded-xl bg-primary px-3 py-2 text-xs font-bold text-primary-foreground">
-              Add
-            </button>
-            <button onClick={() => setAdding(false)} className="text-xs text-muted-foreground">
-              Cancel
-            </button>
-          </div>
-        ) : (
-          <button
-            onClick={() => setAdding(true)}
-            className="flex items-center gap-1.5 rounded-xl border-2 border-dashed border-border py-2.5 px-3.5 text-xs font-semibold text-muted-foreground transition-all hover:border-primary hover:text-primary"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Add
-          </button>
-        )}
-      </div>
-    </div>
   );
 };
 
