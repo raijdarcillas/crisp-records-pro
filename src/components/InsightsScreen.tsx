@@ -90,6 +90,7 @@ const InsightsScreen = () => {
           </div>
         </div>
         {/* Bar chart */}
+        {console.log("BAR_DEBUG", { barData, maxBar, timeline: timeline.option })}
         <div className="mt-5 flex items-end gap-2" style={{ height: 80 }}>
           {barData.map((bar, i) => {
             const ratio = maxBar > 0 ? bar.value / maxBar : 0;
