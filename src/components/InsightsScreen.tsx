@@ -100,7 +100,7 @@ const InsightsScreen = () => {
                 className={`rounded-lg ${
                   i >= barData.length - 2
                     ? "bg-gradient-to-t from-primary to-primary-container"
-                    : "bg-muted-foreground/20"
+                    : "bg-border"
                 }`}
                 style={{ height: `${h}px`, flex: 1 }}
               />
