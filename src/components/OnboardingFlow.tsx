@@ -3,12 +3,13 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import {
-  Sparkles, ArrowRight, ArrowLeft, MapPin, Check, Plus, X,
+  Sparkles, ArrowRight, ArrowLeft, MapPin, Check,
 } from "lucide-react";
-import { CURRENCIES, CurrencyInfo } from "@/lib/currency";
+import { CURRENCIES } from "@/lib/currency";
 import {
-  Category, DEFAULT_SALES_CATEGORIES, DEFAULT_EXPENSE_CATEGORIES, getIconComponent,
+  Category, DEFAULT_SALES_CATEGORIES, DEFAULT_EXPENSE_CATEGORIES,
 } from "@/lib/categories";
+import OnboardingCategoryStep from "@/components/OnboardingCategoryStep";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
@@ -32,15 +33,12 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
   const [direction, setDirection] = useState(1);
   const [saving, setSaving] = useState(false);
 
-  // Form state
   const [businessName, setBusinessName] = useState("");
   const [ownerName, setOwnerName] = useState("");
   const [location, setLocation] = useState("");
   const [currency, setCurrency] = useState("PHP");
-  const [salesCategories, setSalesCategories] = useState<Category[]>([...DEFAULT_SALES_CATEGORIES]);
-  const [expenseCategories, setExpenseCategories] = useState<Category[]>([...DEFAULT_EXPENSE_CATEGORIES]);
-  const [newSalesCat, setNewSalesCat] = useState("");
-  const [newExpenseCat, setNewExpenseCat] = useState("");
+  const [salesCategories, setSalesCategories] = useState<Category[]>([]);
+  const [expenseCategories, setExpenseCategories] = useState<Category[]>([]);
 
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -56,6 +54,8 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
   const canProceed = () => {
     if (step === 2) return businessName.trim().length > 0;
     if (step === 3) return ownerName.trim().length > 0;
+    if (step === 6) return salesCategories.length >= 1;
+    if (step === 7) return expenseCategories.length >= 1;
     return true;
   };
 
@@ -83,35 +83,6 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
       toast.error(e.message || "Failed to save profile");
     } finally {
       setSaving(false);
-    }
-  };
-
-  const addCategory = (
-    list: Category[],
-    setList: (c: Category[]) => void,
-    name: string,
-    clearInput: () => void
-  ) => {
-    const trimmed = name.trim();
-    if (!trimmed || list.some((c) => c.name.toLowerCase() === trimmed.toLowerCase())) return;
-    setList([...list, { name: trimmed, icon: "tag" }]);
-    clearInput();
-  };
-
-  const removeCategory = (list: Category[], setList: (c: Category[]) => void, idx: number) => {
-    setList(list.filter((_, i) => i !== idx));
-  };
-
-  const toggleDefault = (
-    list: Category[],
-    setList: (c: Category[]) => void,
-    cat: Category
-  ) => {
-    const exists = list.some((c) => c.name === cat.name);
-    if (exists) {
-      setList(list.filter((c) => c.name !== cat.name));
-    } else {
-      setList([...list, cat]);
     }
   };
 
@@ -216,128 +187,28 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
 
       case 6:
         return (
-          <div className="w-full px-2">
-            <h2 className="text-xl font-bold text-foreground">Sales categories 🏷️</h2>
-            <p className="mt-1 text-sm text-muted-foreground">How do you earn money? Pick or add your own.</p>
-
-            <div className="mt-5 flex flex-wrap gap-2">
-              {DEFAULT_SALES_CATEGORIES.map((cat) => {
-                const active = salesCategories.some((c) => c.name === cat.name);
-                const Icon = getIconComponent(cat.icon);
-                return (
-                  <button
-                    key={cat.name}
-                    onClick={() => toggleDefault(salesCategories, setSalesCategories, cat)}
-                    className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
-                      active
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-secondary text-secondary-foreground ring-1 ring-border"
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                    {cat.name}
-                  </button>
-                );
-              })}
-            </div>
-
-            {salesCategories.filter((c) => !DEFAULT_SALES_CATEGORIES.some((d) => d.name === c.name)).length > 0 && (
-              <div className="mt-3 flex flex-wrap gap-2">
-                {salesCategories
-                  .filter((c) => !DEFAULT_SALES_CATEGORIES.some((d) => d.name === c.name))
-                  .map((cat, i) => (
-                    <span key={cat.name} className="flex items-center gap-1 rounded-full bg-primary text-primary-foreground px-3 py-1.5 text-xs font-medium">
-                      {cat.name}
-                      <button onClick={() => removeCategory(salesCategories, setSalesCategories, salesCategories.findIndex((c) => c.name === cat.name))}>
-                        <X className="h-3 w-3" />
-                      </button>
-                    </span>
-                  ))}
-              </div>
-            )}
-
-            <div className="mt-4 flex gap-2">
-              <input
-                value={newSalesCat}
-                onChange={(e) => setNewSalesCat(e.target.value)}
-                placeholder="Add custom category"
-                maxLength={50}
-                className="flex-1 rounded-2xl bg-card py-2.5 px-4 text-sm text-foreground placeholder-muted-foreground/60 outline-none ring-1 ring-border focus:ring-2 focus:ring-primary"
-                onKeyDown={(e) => e.key === "Enter" && addCategory(salesCategories, setSalesCategories, newSalesCat, () => setNewSalesCat(""))}
-              />
-              <Button
-                size="icon"
-                variant="outline"
-                className="rounded-xl shrink-0"
-                onClick={() => addCategory(salesCategories, setSalesCategories, newSalesCat, () => setNewSalesCat(""))}
-              >
-                <Plus className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
+          <OnboardingCategoryStep
+            title="Sales categories"
+            emoji="🏷️"
+            subtitle="How do you earn money? Pick or add your own."
+            defaults={DEFAULT_SALES_CATEGORIES}
+            selected={salesCategories}
+            onChange={setSalesCategories}
+            minRequired={1}
+          />
         );
 
       case 7:
         return (
-          <div className="w-full px-2">
-            <h2 className="text-xl font-bold text-foreground">Expense categories 📋</h2>
-            <p className="mt-1 text-sm text-muted-foreground">What do you spend on? Pick or add your own.</p>
-
-            <div className="mt-5 flex flex-wrap gap-2">
-              {DEFAULT_EXPENSE_CATEGORIES.map((cat) => {
-                const active = expenseCategories.some((c) => c.name === cat.name);
-                const Icon = getIconComponent(cat.icon);
-                return (
-                  <button
-                    key={cat.name}
-                    onClick={() => toggleDefault(expenseCategories, setExpenseCategories, cat)}
-                    className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
-                      active
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-secondary text-secondary-foreground ring-1 ring-border"
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                    {cat.name}
-                  </button>
-                );
-              })}
-            </div>
-
-            {expenseCategories.filter((c) => !DEFAULT_EXPENSE_CATEGORIES.some((d) => d.name === c.name)).length > 0 && (
-              <div className="mt-3 flex flex-wrap gap-2">
-                {expenseCategories
-                  .filter((c) => !DEFAULT_EXPENSE_CATEGORIES.some((d) => d.name === c.name))
-                  .map((cat) => (
-                    <span key={cat.name} className="flex items-center gap-1 rounded-full bg-primary text-primary-foreground px-3 py-1.5 text-xs font-medium">
-                      {cat.name}
-                      <button onClick={() => removeCategory(expenseCategories, setExpenseCategories, expenseCategories.findIndex((c) => c.name === cat.name))}>
-                        <X className="h-3 w-3" />
-                      </button>
-                    </span>
-                  ))}
-              </div>
-            )}
-
-            <div className="mt-4 flex gap-2">
-              <input
-                value={newExpenseCat}
-                onChange={(e) => setNewExpenseCat(e.target.value)}
-                placeholder="Add custom category"
-                maxLength={50}
-                className="flex-1 rounded-2xl bg-card py-2.5 px-4 text-sm text-foreground placeholder-muted-foreground/60 outline-none ring-1 ring-border focus:ring-2 focus:ring-primary"
-                onKeyDown={(e) => e.key === "Enter" && addCategory(expenseCategories, setExpenseCategories, newExpenseCat, () => setNewExpenseCat(""))}
-              />
-              <Button
-                size="icon"
-                variant="outline"
-                className="rounded-xl shrink-0"
-                onClick={() => addCategory(expenseCategories, setExpenseCategories, newExpenseCat, () => setNewExpenseCat(""))}
-              >
-                <Plus className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
+          <OnboardingCategoryStep
+            title="Expense categories"
+            emoji="📋"
+            subtitle="What do you spend on? Pick or add your own."
+            defaults={DEFAULT_EXPENSE_CATEGORIES}
+            selected={expenseCategories}
+            onChange={setExpenseCategories}
+            minRequired={1}
+          />
         );
 
       case 8:
@@ -367,7 +238,6 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
 
   return (
     <div className="mx-auto flex min-h-screen max-w-lg flex-col bg-background px-6 pb-8">
-      {/* Progress */}
       <div className="pt-6 pb-2">
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs font-medium text-muted-foreground">Step {step} of {TOTAL_STEPS}</span>
@@ -380,7 +250,6 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
         <Progress value={(step / TOTAL_STEPS) * 100} className="h-2" />
       </div>
 
-      {/* Content */}
       <div className="flex flex-1 flex-col justify-center py-6 overflow-hidden">
         <AnimatePresence mode="wait" custom={direction}>
           <motion.div
@@ -398,7 +267,6 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
         </AnimatePresence>
       </div>
 
-      {/* CTA */}
       <div className="mt-auto">
         {step < TOTAL_STEPS ? (
           <Button
@@ -419,7 +287,7 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
           </Button>
         )}
 
-        {step >= 4 && step < TOTAL_STEPS && (
+        {step >= 4 && step < TOTAL_STEPS && step !== 6 && step !== 7 && (
           <button onClick={goNext} className="mt-3 w-full text-center text-xs font-medium text-muted-foreground">
             Skip for now
           </button>
