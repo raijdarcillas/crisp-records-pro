@@ -102,14 +102,20 @@ export const useDailyEarnings = () => {
 
 export const useTopExpense = () => {
   const { data: transactions } = useTransactions();
+  return useTopCategory(transactions, "expense");
+};
 
-  const expenses = (transactions ?? []).filter((t) => t.type === "expense");
-  const totalExpenses = expenses.reduce((s, t) => s + t.amount, 0);
+export const useTopSale = () => {
+  const { data: transactions } = useTransactions();
+  return useTopCategory(transactions, "sale");
+};
+
+const useTopCategory = (transactions: Transaction[] | undefined, type: string) => {
+  const filtered = (transactions ?? []).filter((t) => t.type === type);
+  const total = filtered.reduce((s, t) => s + t.amount, 0);
 
   const byCategory: Record<string, number> = {};
-  expenses.forEach((t) => {
-    byCategory[t.source] = (byCategory[t.source] || 0) + t.amount;
-  });
+  filtered.forEach((t) => { byCategory[t.source] = (byCategory[t.source] || 0) + t.amount; });
 
   const sorted = Object.entries(byCategory).sort((a, b) => b[1] - a[1]);
   const top = sorted[0];
@@ -117,7 +123,30 @@ export const useTopExpense = () => {
   return {
     category: top?.[0] ?? "None",
     amount: top?.[1] ?? 0,
-    percentage: totalExpenses > 0 ? Math.round(((top?.[1] ?? 0) / totalExpenses) * 100) : 0,
+    percentage: total > 0 ? Math.round(((top?.[1] ?? 0) / total) * 100) : 0,
+  };
+};
+
+export const useCategoryBreakdown = () => {
+  const { data: transactions } = useTransactions();
+
+  const buildBreakdown = (type: string) => {
+    const filtered = (transactions ?? []).filter((t) => t.type === type);
+    const total = filtered.reduce((s, t) => s + t.amount, 0);
+    const byCategory: Record<string, number> = {};
+    filtered.forEach((t) => { byCategory[t.source] = (byCategory[t.source] || 0) + t.amount; });
+    return Object.entries(byCategory)
+      .sort((a, b) => b[1] - a[1])
+      .map(([name, amount]) => ({
+        name,
+        amount,
+        percentage: total > 0 ? Math.round((amount / total) * 100) : 0,
+      }));
+  };
+
+  return {
+    salesBreakdown: buildBreakdown("sale"),
+    expenseBreakdown: buildBreakdown("expense"),
   };
 };
 
