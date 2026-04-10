@@ -52,14 +52,18 @@ export const useWeeklyStats = () => {
 
   const revenue = thisWeek.filter((t) => t.type === "sale").reduce((s, t) => s + t.amount, 0);
   const expenses = thisWeek.filter((t) => t.type === "expense").reduce((s, t) => s + t.amount, 0);
+  const profit = revenue - expenses;
   const prevRevenue = prevWeek.filter((t) => t.type === "sale").reduce((s, t) => s + t.amount, 0);
+  const prevExpenses = prevWeek.filter((t) => t.type === "expense").reduce((s, t) => s + t.amount, 0);
+  const prevProfit = prevRevenue - prevExpenses;
   const orders = thisWeek.filter((t) => t.type === "sale").length;
   const prevOrders = prevWeek.filter((t) => t.type === "sale").length;
 
   const revGrowth = prevRevenue > 0 ? Math.round(((revenue - prevRevenue) / prevRevenue) * 100) : 0;
   const ordGrowth = prevOrders > 0 ? Math.round(((orders - prevOrders) / prevOrders) * 100) : 0;
+  const profitGrowth = prevProfit !== 0 ? Math.round(((profit - prevProfit) / Math.abs(prevProfit)) * 100) : 0;
 
-  return { revenue, expenses, orders, revGrowth, ordGrowth, thisWeek };
+  return { revenue, expenses, profit, orders, revGrowth, ordGrowth, profitGrowth, thisWeek };
 };
 
 export const useDailyEarnings = () => {

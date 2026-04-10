@@ -11,7 +11,7 @@ interface LedgerHomeProps {
 
 const LedgerHome = ({ onMadeSale, onRecordExpense }: LedgerHomeProps) => {
   const { profile } = useAuth();
-  const { revenue, orders, revGrowth, ordGrowth } = useWeeklyStats();
+  const { revenue, expenses, profit, orders, revGrowth, ordGrowth, profitGrowth } = useWeeklyStats();
   const recentGroups = useRecentTransactions();
   const businessName = profile?.business_name || "Your Business";
   const nameParts = businessName.split(" ");
@@ -76,15 +76,15 @@ const LedgerHome = ({ onMadeSale, onRecordExpense }: LedgerHomeProps) => {
 
         <div className="mt-4 grid grid-cols-2 gap-3">
           <div className="rounded-3xl bg-secondary p-5">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-primary">Revenue</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-primary">Profit</p>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-2xl font-extrabold text-foreground">
-                ${revenue.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+              <span className={`text-2xl font-extrabold ${profit >= 0 ? "text-foreground" : "text-destructive"}`}>
+                {profit < 0 ? "-" : ""}${Math.abs(profit).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
               </span>
-              {revGrowth !== 0 && (
-                <span className={`flex items-center text-xs font-semibold ${revGrowth > 0 ? "text-success" : "text-destructive"}`}>
-                  {revGrowth > 0 ? <TrendingUp className="mr-0.5 h-3 w-3" /> : <TrendingDown className="mr-0.5 h-3 w-3" />}
-                  {Math.abs(revGrowth)}%
+              {profitGrowth !== 0 && (
+                <span className={`flex items-center text-xs font-semibold ${profitGrowth > 0 ? "text-success" : "text-destructive"}`}>
+                  {profitGrowth > 0 ? <TrendingUp className="mr-0.5 h-3 w-3" /> : <TrendingDown className="mr-0.5 h-3 w-3" />}
+                  {Math.abs(profitGrowth)}%
                 </span>
               )}
             </div>
@@ -100,6 +100,18 @@ const LedgerHome = ({ onMadeSale, onRecordExpense }: LedgerHomeProps) => {
                 </span>
               )}
             </div>
+          </div>
+          <div className="rounded-3xl bg-secondary p-5">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Revenue</p>
+            <span className="mt-2 text-lg font-bold text-success">
+              +${revenue.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+            </span>
+          </div>
+          <div className="rounded-3xl bg-secondary p-5">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Expenses</p>
+            <span className="mt-2 text-lg font-bold text-destructive">
+              -${expenses.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+            </span>
           </div>
         </div>
       </div>
