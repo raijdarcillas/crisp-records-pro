@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { Category, parseCategories, DEFAULT_SALES_CATEGORIES, DEFAULT_EXPENSE_CATEGORIES } from "@/lib/categories";
 
 interface Profile {
   id: string;
@@ -12,8 +13,8 @@ interface Profile {
   location: string | null;
   email: string | null;
   phone: string | null;
-  sales_categories: string[] | null;
-  expense_categories: string[] | null;
+  sales_categories: Category[];
+  expense_categories: Category[];
   currency: string;
 }
 
@@ -48,7 +49,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       .select("*")
       .eq("user_id", userId)
       .single();
-    setProfile(data as Profile | null);
+    if (data) {
+      setProfile({
+        ...data,
+        sales_categories: parseCategories((data as any).sales_categories, DEFAULT_SALES_CATEGORIES),
+        expense_categories: parseCategories((data as any).expense_categories, DEFAULT_EXPENSE_CATEGORIES),
+        currency: (data as any).currency ?? "PHP",
+      } as Profile);
+    } else {
+      setProfile(null);
+    }
   };
 
   const refreshProfile = async () => {

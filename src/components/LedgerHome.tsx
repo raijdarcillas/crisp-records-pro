@@ -1,24 +1,53 @@
-import { FileText, ClipboardList, ArrowRight, TrendingUp, TrendingDown, Sparkles } from "lucide-react";
+import { FileText, ClipboardList, ArrowRight, TrendingUp, TrendingDown, Pencil, Trash2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
-import { useWeeklyStats, useRecentTransactions } from "@/hooks/useTransactions";
+import { useWeeklyStats, useRecentTransactions, Transaction } from "@/hooks/useTransactions";
 import { formatCurrency } from "@/lib/currency";
+import { getIconComponent, DEFAULT_SALES_CATEGORIES, DEFAULT_EXPENSE_CATEGORIES } from "@/lib/categories";
 import { format } from "date-fns";
+import { supabase } from "@/integrations/supabase/client";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { useState } from "react";
 
 interface LedgerHomeProps {
   onMadeSale: () => void;
   onRecordExpense: () => void;
+  onEditTransaction?: (t: Transaction) => void;
 }
 
-const LedgerHome = ({ onMadeSale, onRecordExpense }: LedgerHomeProps) => {
-  const { profile } = useAuth();
-  const cc = (profile as any)?.currency ?? "PHP";
+const LedgerHome = ({ onMadeSale, onRecordExpense, onEditTransaction }: LedgerHomeProps) => {
+  const { profile, user } = useAuth();
+  const cc = profile?.currency ?? "PHP";
   const { revenue, expenses, profit, orders, ordGrowth, profitGrowth } = useWeeklyStats();
   const recentGroups = useRecentTransactions();
+  const queryClient = useQueryClient();
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
   const businessName = profile?.business_name || "Your Business";
   const nameParts = businessName.split(" ");
   const firstLine = nameParts.slice(0, Math.ceil(nameParts.length / 2)).join(" ");
   const secondLine = nameParts.slice(Math.ceil(nameParts.length / 2)).join(" ");
+
+  // Build a lookup of category name -> icon
+  const allCats = [
+    ...(profile?.sales_categories ?? DEFAULT_SALES_CATEGORIES),
+    ...(profile?.expense_categories ?? DEFAULT_EXPENSE_CATEGORIES),
+  ];
+  const catIconMap: Record<string, string> = {};
+  allCats.forEach((c) => { catIconMap[c.name] = c.icon; });
+
+  const handleDelete = async (id: string) => {
+    setDeletingId(id);
+    const { error } = await supabase.from("transactions").delete().eq("id", id);
+    if (error) {
+      toast.error("Failed to delete transaction");
+    } else {
+      toast.success("Transaction deleted");
+      await queryClient.invalidateQueries({ queryKey: ["transactions", user?.id] });
+    }
+    setDeletingId(null);
+  };
 
   return (
     <div className="px-5 pb-28">
@@ -132,25 +161,46 @@ const LedgerHome = ({ onMadeSale, onRecordExpense }: LedgerHomeProps) => {
                   <p className="text-[10px] text-muted-foreground">{date}</p>
                 </div>
                 <div className="space-y-2">
-                  {transactions.map((t) => (
-                    <div key={t.id} className="flex items-center gap-3 rounded-3xl bg-card p-4">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-secondary">
-                        <FileText className={`h-5 w-5 ${t.type === "sale" ? "text-primary" : "text-destructive"}`} />
+                  {transactions.map((t) => {
+                    const catIcon = catIconMap[t.source] ?? "tag";
+                    const CatIcon = getIconComponent(catIcon);
+                    return (
+                      <div key={t.id} className="flex items-center gap-3 rounded-3xl bg-card p-4 group">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-secondary">
+                          <CatIcon className={`h-5 w-5 ${t.type === "sale" ? "text-primary" : "text-destructive"}`} />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-bold text-foreground truncate">{t.source}</p>
+                          <p className="text-xs text-muted-foreground truncate">{t.notes || t.payment_method}</p>
+                        </div>
+                        <div className="text-right shrink-0 flex items-center gap-2">
+                          <div>
+                            <p className={`text-sm font-bold ${t.type === "sale" ? "text-success" : "text-destructive"}`}>
+                              {formatCurrency(t.type === "sale" ? t.amount : -t.amount, cc, { showSign: true })}
+                            </p>
+                            <p className="text-[10px] text-muted-foreground">
+                              {format(new Date(t.created_at), "h:mm a")}
+                            </p>
+                          </div>
+                          <div className="flex flex-col gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <button
+                              onClick={(e) => { e.stopPropagation(); onEditTransaction?.(t); }}
+                              className="flex h-7 w-7 items-center justify-center rounded-lg bg-secondary text-muted-foreground hover:text-primary transition-colors"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              onClick={(e) => { e.stopPropagation(); handleDelete(t.id); }}
+                              disabled={deletingId === t.id}
+                              className="flex h-7 w-7 items-center justify-center rounded-lg bg-secondary text-muted-foreground hover:text-destructive transition-colors disabled:opacity-50"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        </div>
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-bold text-foreground truncate">{t.source}</p>
-                        <p className="text-xs text-muted-foreground truncate">{t.notes || t.payment_method}</p>
-                      </div>
-                      <div className="text-right shrink-0">
-                        <p className={`text-sm font-bold ${t.type === "sale" ? "text-success" : "text-destructive"}`}>
-                          {formatCurrency(t.type === "sale" ? t.amount : -t.amount, cc, { showSign: true })}
-                        </p>
-                        <p className="text-[10px] text-muted-foreground">
-                          {format(new Date(t.created_at), "h:mm a")}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             ))}

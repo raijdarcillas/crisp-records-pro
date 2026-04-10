@@ -8,6 +8,7 @@ import SavingScreen from "@/components/SavingScreen";
 import SuccessScreen from "@/components/SuccessScreen";
 import InsightsScreen from "@/components/InsightsScreen";
 import ProfileScreen from "@/components/ProfileScreen";
+import { Transaction } from "@/hooks/useTransactions";
 import { Sparkles, Lock } from "lucide-react";
 
 type Tab = "ledger" | "insight" | "magic" | "vault";
@@ -29,24 +30,39 @@ const Index = () => {
   const [entryType, setEntryType] = useState<"sale" | "expense">("sale");
   const [lastAmount, setLastAmount] = useState("0");
   const [lastType, setLastType] = useState<"sale" | "expense">("sale");
+  const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
 
   const handleMadeSale = useCallback(() => {
+    setEditingTransaction(null);
     setEntryType("sale");
     setScreen("new-entry");
   }, []);
 
   const handleRecordExpense = useCallback(() => {
+    setEditingTransaction(null);
     setEntryType("expense");
+    setScreen("new-entry");
+  }, []);
+
+  const handleEditTransaction = useCallback((t: Transaction) => {
+    setEditingTransaction(t);
+    setEntryType(t.type as "sale" | "expense");
     setScreen("new-entry");
   }, []);
 
   const handleSave = useCallback(
     (entry: { type: "sale" | "expense"; amount: string }) => {
+      if (editingTransaction) {
+        // For edits, skip saving animation and go straight back
+        setEditingTransaction(null);
+        setScreen("home");
+        return;
+      }
       setLastAmount(entry.amount);
       setLastType(entry.type);
       setScreen("saving");
     },
-    []
+    [editingTransaction]
   );
 
   const handleSavingComplete = useCallback(() => {
@@ -65,7 +81,13 @@ const Index = () => {
   const renderTab = () => {
     switch (activeTab) {
       case "ledger":
-        return <LedgerHome onMadeSale={handleMadeSale} onRecordExpense={handleRecordExpense} />;
+        return (
+          <LedgerHome
+            onMadeSale={handleMadeSale}
+            onRecordExpense={handleRecordExpense}
+            onEditTransaction={handleEditTransaction}
+          />
+        );
       case "insight":
         return <InsightsScreen />;
       case "magic":
@@ -85,8 +107,16 @@ const Index = () => {
         {screen === "new-entry" && (
           <NewEntryScreen
             defaultType={entryType}
-            onClose={() => setScreen("home")}
+            onClose={() => { setEditingTransaction(null); setScreen("home"); }}
             onSave={handleSave}
+            editTransaction={editingTransaction ? {
+              id: editingTransaction.id,
+              type: editingTransaction.type as "sale" | "expense",
+              amount: editingTransaction.amount,
+              source: editingTransaction.source,
+              payment_method: editingTransaction.payment_method,
+              notes: editingTransaction.notes,
+            } : undefined}
           />
         )}
         {screen === "saving" && <SavingScreen onComplete={handleSavingComplete} />}
