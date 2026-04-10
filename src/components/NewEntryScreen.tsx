@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { getCurrencyInfo } from "@/lib/currency";
 import bizfriendLogo from "@/assets/bizfriend-logo.png";
 
 type EntryType = "sale" | "expense";
@@ -30,8 +31,9 @@ const categories = [
 ];
 
 const NewEntryScreen = ({ defaultType = "expense", onClose, onSave }: NewEntryScreenProps) => {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const queryClient = useQueryClient();
+  const cc = getCurrencyInfo((profile as any)?.currency);
   const [type] = useState<EntryType>(defaultType);
   const [amount, setAmount] = useState("");
   const [selectedSource, setSelectedSource] = useState("Travel");
@@ -97,7 +99,7 @@ const NewEntryScreen = ({ defaultType = "expense", onClose, onSave }: NewEntrySc
             Transaction Amount
           </p>
           <div className="mt-3 flex items-center">
-            <span className="mr-2 text-3xl font-bold text-muted-foreground/50">$</span>
+            <span className="mr-2 text-3xl font-bold text-muted-foreground/50">{cc.symbol}</span>
             <input
               type="number"
               placeholder="0.00"
