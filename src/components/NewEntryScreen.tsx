@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { X, HelpCircle, Utensils, Plane, Package, MoreHorizontal, Camera, CheckCircle } from "lucide-react";
+import { X, HelpCircle, Tag, Camera, CheckCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -23,20 +23,17 @@ interface NewEntryScreenProps {
   }) => void;
 }
 
-const categories = [
-  { id: "Meals", label: "Meals", icon: Utensils },
-  { id: "Travel", label: "Travel", icon: Plane },
-  { id: "Supplies", label: "Supplies", icon: Package },
-  { id: "Other", label: "Other", icon: MoreHorizontal },
-];
 
 const NewEntryScreen = ({ defaultType = "expense", onClose, onSave }: NewEntryScreenProps) => {
   const { user, profile } = useAuth();
   const queryClient = useQueryClient();
   const cc = getCurrencyInfo((profile as any)?.currency);
   const [type] = useState<EntryType>(defaultType);
+  const categories = type === "sale"
+    ? (profile?.sales_categories ?? ["Sales", "Services", "Products", "Other"])
+    : (profile?.expense_categories ?? ["Meals", "Travel", "Supplies", "Other"]);
   const [amount, setAmount] = useState("");
-  const [selectedSource, setSelectedSource] = useState("Travel");
+  const [selectedSource, setSelectedSource] = useState(categories[0] ?? "Other");
   const [paymentMethod] = useState<PaymentMethod>("bank");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
@@ -116,21 +113,21 @@ const NewEntryScreen = ({ defaultType = "expense", onClose, onSave }: NewEntrySc
           <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
             Category
           </p>
-          <div className="mt-3 grid grid-cols-4 gap-3">
-            {categories.map(({ id, label, icon: Icon }) => {
-              const isSelected = selectedSource === id;
+          <div className="mt-3 flex flex-wrap gap-3">
+            {categories.map((cat) => {
+              const isSelected = selectedSource === cat;
               return (
                 <button
-                  key={id}
-                  onClick={() => setSelectedSource(id)}
-                  className={`flex flex-col items-center gap-2 rounded-3xl py-4 px-2 text-xs font-semibold transition-all ${
+                  key={cat}
+                  onClick={() => setSelectedSource(cat)}
+                  className={`flex items-center gap-2 rounded-2xl py-3 px-4 text-xs font-semibold transition-all ${
                     isSelected
                       ? "bg-gradient-to-r from-primary to-primary-container text-primary-foreground shadow-lg shadow-primary/20"
                       : "bg-card text-muted-foreground"
                   }`}
                 >
-                  <Icon className="h-5 w-5" />
-                  {label}
+                  <Tag className="h-4 w-4" />
+                  {cat}
                 </button>
               );
             })}
