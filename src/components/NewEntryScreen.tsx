@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { X, BookOpen, Camera, Plus } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { X, HelpCircle, Utensils, Plane, Package, MoreHorizontal, Camera, CheckCircle } from "lucide-react";
+import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import bizfriendLogo from "@/assets/bizfriend-logo.png";
 
 type EntryType = "sale" | "expense";
 type PaymentMethod = "bank" | "cash";
@@ -19,13 +20,18 @@ interface NewEntryScreenProps {
   }) => void;
 }
 
-const sources = ["Consulting", "Licensing", "Retainer", "Assets"];
+const categories = [
+  { id: "Meals", label: "Meals", icon: Utensils },
+  { id: "Travel", label: "Travel", icon: Plane },
+  { id: "Supplies", label: "Supplies", icon: Package },
+  { id: "Other", label: "Other", icon: MoreHorizontal },
+];
 
-const NewEntryScreen = ({ defaultType = "sale", onClose, onSave }: NewEntryScreenProps) => {
-  const [type, setType] = useState<EntryType>(defaultType);
+const NewEntryScreen = ({ defaultType = "expense", onClose, onSave }: NewEntryScreenProps) => {
+  const [type] = useState<EntryType>(defaultType);
   const [amount, setAmount] = useState("");
-  const [selectedSource, setSelectedSource] = useState("Consulting");
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("bank");
+  const [selectedSource, setSelectedSource] = useState("Travel");
+  const [paymentMethod] = useState<PaymentMethod>("bank");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -61,152 +67,102 @@ const NewEntryScreen = ({ defaultType = "sale", onClose, onSave }: NewEntryScree
     >
       {/* Header */}
       <div className="flex items-center justify-between px-5 py-4">
-        <div className="flex items-center gap-3">
-          <button onClick={onClose} className="text-foreground">
-            <X className="h-6 w-6" />
-          </button>
-          <h2 className="font-serif text-xl font-bold text-foreground">New Entry</h2>
+        <div className="flex items-center gap-2.5">
+          <img src={bizfriendLogo} alt="BizFriend" className="h-7 w-7 rounded-lg" />
+          <span className="text-base font-extrabold text-primary">BizFriend</span>
         </div>
-        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gold">
-          <span className="text-[10px] font-bold text-primary-foreground">🐱</span>
-        </div>
+        <button onClick={onClose} className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-muted-foreground">
+          <HelpCircle className="h-5 w-5" />
+        </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-5 pb-32">
-        {/* Type Toggle */}
-        <div className="mt-4 flex rounded-xl bg-secondary p-1">
-          <button
-            onClick={() => setType("sale")}
-            className={`flex-1 rounded-lg py-3 text-sm font-semibold transition-all ${
-              type === "sale"
-                ? "bg-card text-foreground shadow-sm"
-                : "text-muted-foreground"
-            }`}
-          >
-            Sale
-          </button>
-          <button
-            onClick={() => setType("expense")}
-            className={`flex-1 rounded-lg py-3 text-sm font-semibold transition-all ${
-              type === "expense"
-                ? "bg-card text-foreground shadow-sm"
-                : "text-muted-foreground"
-            }`}
-          >
-            Expense
-          </button>
+      <div className="flex-1 overflow-y-auto px-5 pb-40">
+        {/* Title */}
+        <div className="py-4">
+          <h1 className="text-3xl font-extrabold text-foreground">New Transaction</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Let's record your latest business movement together.
+          </p>
         </div>
 
         {/* Amount */}
-        <div className="mt-6">
-          <label className="text-[11px] font-semibold uppercase tracking-widest text-label">
-            Amount
-          </label>
-          <div className="mt-2 flex items-center rounded-2xl bg-secondary px-5 py-5">
-            <span className="mr-2 text-2xl font-bold text-muted-foreground">₱</span>
+        <div className="mt-4 rounded-3xl bg-card p-6">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+            Transaction Amount
+          </p>
+          <div className="mt-3 flex items-center">
+            <span className="mr-2 text-3xl font-bold text-muted-foreground/50">$</span>
             <input
               type="number"
               placeholder="0.00"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="flex-1 bg-transparent text-3xl font-bold text-foreground placeholder-muted-foreground/40 outline-none"
+              className="flex-1 bg-transparent text-4xl font-extrabold text-foreground placeholder-muted-foreground/30 outline-none"
             />
           </div>
+          <div className="mt-3 h-0.5 bg-secondary" />
         </div>
 
-        {/* Source */}
+        {/* Category */}
         <div className="mt-6">
-          <div className="flex items-center justify-between">
-            <label className="text-[11px] font-semibold uppercase tracking-widest text-label">
-              Source
-            </label>
-            <button className="text-sm font-semibold text-foreground">Manage</button>
-          </div>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {sources.map((source) => (
-              <button
-                key={source}
-                onClick={() => setSelectedSource(source)}
-                className={`rounded-full px-5 py-2.5 text-sm font-medium transition-all ${
-                  selectedSource === source
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-secondary text-muted-foreground"
-                }`}
-              >
-                {source}
-              </button>
-            ))}
-            <button className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-muted-foreground">
-              <Plus className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* Payment Method */}
-        <div className="mt-6">
-          <label className="text-[11px] font-semibold uppercase tracking-widest text-label">
-            Payment Method
-          </label>
-          <div className="mt-3 flex gap-3">
-            <button
-              onClick={() => setPaymentMethod("bank")}
-              className={`flex flex-1 items-center gap-3 rounded-2xl border-2 p-4 transition-all ${
-                paymentMethod === "bank"
-                  ? "border-primary bg-card"
-                  : "border-transparent bg-secondary"
-              }`}
-            >
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary">
-                <BookOpen className="h-5 w-5 text-primary" />
-              </div>
-              <div className="text-left">
-                <p className="text-sm font-bold text-foreground">Bank Transfer</p>
-                <p className="text-[10px] uppercase tracking-wider text-label">Main Ledger</p>
-              </div>
-            </button>
-            <button
-              onClick={() => setPaymentMethod("cash")}
-              className={`flex flex-1 items-center gap-3 rounded-2xl border-2 p-4 transition-all ${
-                paymentMethod === "cash"
-                  ? "border-primary bg-card"
-                  : "border-transparent bg-secondary"
-              }`}
-            >
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary">
-                <Camera className="h-5 w-5 text-muted-foreground" />
-              </div>
-              <div className="text-left">
-                <p className="text-sm font-bold text-foreground">Cash</p>
-                <p className="text-[10px] uppercase tracking-wider text-label">Handover</p>
-              </div>
-            </button>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+            Category
+          </p>
+          <div className="mt-3 grid grid-cols-4 gap-3">
+            {categories.map(({ id, label, icon: Icon }) => {
+              const isSelected = selectedSource === id;
+              return (
+                <button
+                  key={id}
+                  onClick={() => setSelectedSource(id)}
+                  className={`flex flex-col items-center gap-2 rounded-3xl py-4 px-2 text-xs font-semibold transition-all ${
+                    isSelected
+                      ? "bg-gradient-to-r from-primary to-primary-container text-primary-foreground shadow-lg shadow-primary/20"
+                      : "bg-card text-muted-foreground"
+                  }`}
+                >
+                  <Icon className="h-5 w-5" />
+                  {label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
         {/* Notes */}
         <div className="mt-6">
-          <label className="text-[11px] font-semibold uppercase tracking-widest text-label">
-            Notes
-          </label>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+            Description & Notes
+          </p>
           <textarea
-            placeholder="e.g. Q3 performance bonus or project milestone..."
+            placeholder="What was this for?"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={3}
-            className="mt-2 w-full resize-y rounded-2xl bg-secondary p-4 text-sm text-foreground placeholder-muted-foreground/50 outline-none"
+            className="mt-3 w-full resize-none rounded-3xl bg-card p-5 text-sm text-foreground placeholder-muted-foreground/50 outline-none"
           />
+        </div>
+
+        {/* Add Receipt */}
+        <div className="mt-4 rounded-3xl border-2 border-dashed border-border bg-card p-6 text-center">
+          <Camera className="mx-auto h-8 w-8 text-muted-foreground/40" />
+          <p className="mt-2 text-sm font-bold text-foreground">Add Receipt</p>
+          <p className="text-xs text-muted-foreground">Capture or upload photo</p>
         </div>
       </div>
 
-      {/* Save Button */}
-      <div className="fixed bottom-0 left-0 right-0 bg-background p-5 pt-2">
+      {/* Bottom Actions */}
+      <div className="fixed bottom-0 left-0 right-0 bg-background px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3">
         <button
           onClick={handleSave}
           disabled={saving}
-          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 text-base font-bold text-primary-foreground shadow-lg transition-transform active:scale-[0.98] disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-primary to-primary-container py-4 text-base font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-transform active:scale-[0.98] disabled:opacity-60"
         >
-          <BookOpen className="h-5 w-5" />
+          <CheckCircle className="h-5 w-5" />
           {saving ? "Saving..." : "Save Transaction"}
+        </button>
+        <button onClick={onClose} className="mt-3 w-full py-2 text-center text-sm font-bold uppercase tracking-widest text-muted-foreground">
+          Discard Changes
         </button>
       </div>
     </motion.div>

@@ -6,17 +6,18 @@ import LedgerHome from "@/components/LedgerHome";
 import NewEntryScreen from "@/components/NewEntryScreen";
 import SavingScreen from "@/components/SavingScreen";
 import SuccessScreen from "@/components/SuccessScreen";
-import { Sparkles, TrendingUp, Archive } from "lucide-react";
+import InsightsScreen from "@/components/InsightsScreen";
+import { Sparkles, Lock } from "lucide-react";
 
 type Tab = "ledger" | "insight" | "magic" | "vault";
 type Screen = "home" | "new-entry" | "saving" | "success";
 
 const PlaceholderTab = ({ title, icon: Icon }: { title: string; icon: React.ElementType }) => (
   <div className="flex flex-1 flex-col items-center justify-center gap-4 pb-28 pt-20">
-    <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-secondary">
+    <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-secondary">
       <Icon className="h-8 w-8 text-primary" />
     </div>
-    <h2 className="font-serif text-2xl text-foreground">{title}</h2>
+    <h2 className="text-2xl font-extrabold text-foreground">{title}</h2>
     <p className="text-sm text-muted-foreground">Coming soon</p>
   </div>
 );
@@ -61,11 +62,11 @@ const Index = () => {
       case "ledger":
         return <LedgerHome onMadeSale={handleMadeSale} onRecordExpense={handleRecordExpense} />;
       case "insight":
-        return <PlaceholderTab title="Insights" icon={TrendingUp} />;
+        return <InsightsScreen />;
       case "magic":
         return <PlaceholderTab title="Magic" icon={Sparkles} />;
       case "vault":
-        return <PlaceholderTab title="Vault" icon={Archive} />;
+        return <PlaceholderTab title="Vault" icon={Lock} />;
     }
   };
 
