@@ -90,18 +90,22 @@ const InsightsScreen = () => {
           </div>
         </div>
         {/* Bar chart */}
-        <div className="mt-5 flex items-end gap-2 h-20">
-          {barData.map((bar, i) => (
-            <div
-              key={i}
-              className={`flex-1 rounded-lg transition-all ${
-                i === barData.length - 1 || i === barData.length - 2
-                  ? "bg-gradient-to-t from-primary to-primary-container"
-                  : "bg-muted"
-              }`}
-              style={{ height: `${maxBar > 0 ? Math.max((bar.value / maxBar) * 100, 4) : 4}%` }}
-            />
-          ))}
+        <div className="mt-5 flex items-end gap-2" style={{ height: 80 }}>
+          {barData.map((bar, i) => {
+            const pct = maxBar > 0 ? (bar.value / maxBar) * 100 : 0;
+            const heightPx = Math.max(pct * 0.8, 3); // 0.8 = 80px max * pct/100
+            return (
+              <div
+                key={i}
+                className={`flex-1 rounded-lg transition-all ${
+                  i === barData.length - 1 || i === barData.length - 2
+                    ? "bg-gradient-to-t from-primary to-primary-container"
+                    : "bg-muted"
+                }`}
+                style={{ height: `${heightPx}px` }}
+              />
+            );
+          })}
         </div>
         <div className="mt-2 flex justify-between">
           {barData.map((bar, i) => (
