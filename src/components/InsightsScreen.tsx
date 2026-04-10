@@ -90,11 +90,10 @@ const InsightsScreen = () => {
           </div>
         </div>
         {/* Bar chart */}
-        {(() => { console.log("BAR_DEBUG", { barData, maxBar, option: timeline.option }); return null; })()}
-        <div className="mt-5 flex items-end gap-2" style={{ height: 80 }}>
+        <div className="mt-5 flex items-end gap-2 h-20">
           {barData.map((bar, i) => {
             const ratio = maxBar > 0 ? bar.value / maxBar : 0;
-            const heightPx = Math.max(Math.round(ratio * 80), bar.value > 0 ? 4 : 0);
+            const heightPercent = bar.value > 0 ? Math.max(ratio * 100, 5) : 0;
             return (
               <div
                 key={i}
@@ -103,7 +102,7 @@ const InsightsScreen = () => {
                     ? "bg-gradient-to-t from-primary to-primary-container"
                     : "bg-muted"
                 }`}
-                style={{ height: `${heightPx}px` }}
+                style={{ height: `${heightPercent}%` }}
               />
             );
           })}
