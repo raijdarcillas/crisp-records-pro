@@ -92,8 +92,8 @@ const InsightsScreen = () => {
         {/* Bar chart */}
         <div className="mt-5 flex items-end gap-2" style={{ height: 80 }}>
           {barData.map((bar, i) => {
-            const pct = maxBar > 0 ? (bar.value / maxBar) * 100 : 0;
-            const heightPx = Math.max(pct * 0.8, 3); // 0.8 = 80px max * pct/100
+            const ratio = maxBar > 0 ? bar.value / maxBar : 0;
+            const heightPx = Math.max(Math.round(ratio * 80), bar.value > 0 ? 4 : 0);
             return (
               <div
                 key={i}
