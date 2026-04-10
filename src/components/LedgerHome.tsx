@@ -1,5 +1,6 @@
 import { FileText, ClipboardList, ArrowRight, TrendingUp, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface LedgerHomeProps {
   onMadeSale: () => void;
@@ -7,13 +8,19 @@ interface LedgerHomeProps {
 }
 
 const LedgerHome = ({ onMadeSale, onRecordExpense }: LedgerHomeProps) => {
+  const { profile } = useAuth();
+  const businessName = profile?.business_name || "Your Business";
+  const nameParts = businessName.split(" ");
+  const firstLine = nameParts.slice(0, Math.ceil(nameParts.length / 2)).join(" ");
+  const secondLine = nameParts.slice(Math.ceil(nameParts.length / 2)).join(" ");
+
   return (
     <div className="px-5 pb-28">
       {/* Welcome */}
       <div className="py-6">
         <p className="text-xs font-bold uppercase tracking-widest text-primary">Welcome Back</p>
         <h1 className="mt-1 text-3xl font-extrabold text-foreground leading-tight">
-          Bloom Artisan<br />Bakery
+          {firstLine}<br />{secondLine}
         </h1>
         <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
           Your digital companion is ready to help you grow today. What's the latest update?
