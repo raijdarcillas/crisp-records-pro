@@ -1,6 +1,8 @@
-import { FileText, ClipboardList, ArrowRight, TrendingUp, Sparkles } from "lucide-react";
+import { FileText, ClipboardList, ArrowRight, TrendingUp, TrendingDown, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
+import { useWeeklyStats, useRecentTransactions } from "@/hooks/useTransactions";
+import { format } from "date-fns";
 
 interface LedgerHomeProps {
   onMadeSale: () => void;
@@ -9,6 +11,8 @@ interface LedgerHomeProps {
 
 const LedgerHome = ({ onMadeSale, onRecordExpense }: LedgerHomeProps) => {
   const { profile } = useAuth();
+  const { revenue, orders, revGrowth, ordGrowth } = useWeeklyStats();
+  const recentGroups = useRecentTransactions();
   const businessName = profile?.business_name || "Your Business";
   const nameParts = businessName.split(" ");
   const firstLine = nameParts.slice(0, Math.ceil(nameParts.length / 2)).join(" ");
@@ -68,62 +72,77 @@ const LedgerHome = ({ onMadeSale, onRecordExpense }: LedgerHomeProps) => {
       <div className="mt-8">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold text-foreground">Weekly Snapshot</h2>
-          <button className="text-sm font-semibold text-primary">View Ledger</button>
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-3">
           <div className="rounded-3xl bg-secondary p-5">
             <p className="text-[10px] font-bold uppercase tracking-widest text-primary">Revenue</p>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-2xl font-extrabold text-foreground">$4,820</span>
-              <span className="flex items-center text-xs font-semibold text-success">
-                <TrendingUp className="mr-0.5 h-3 w-3" />12%
+              <span className="text-2xl font-extrabold text-foreground">
+                ${revenue.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
               </span>
+              {revGrowth !== 0 && (
+                <span className={`flex items-center text-xs font-semibold ${revGrowth > 0 ? "text-success" : "text-destructive"}`}>
+                  {revGrowth > 0 ? <TrendingUp className="mr-0.5 h-3 w-3" /> : <TrendingDown className="mr-0.5 h-3 w-3" />}
+                  {Math.abs(revGrowth)}%
+                </span>
+              )}
             </div>
           </div>
           <div className="rounded-3xl bg-secondary p-5">
             <p className="text-[10px] font-bold uppercase tracking-widest text-primary">Orders</p>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-2xl font-extrabold text-foreground">142</span>
-              <span className="flex items-center text-xs font-semibold text-success">
-                <TrendingUp className="mr-0.5 h-3 w-3" />5%
-              </span>
+              <span className="text-2xl font-extrabold text-foreground">{orders}</span>
+              {ordGrowth !== 0 && (
+                <span className={`flex items-center text-xs font-semibold ${ordGrowth > 0 ? "text-success" : "text-destructive"}`}>
+                  {ordGrowth > 0 ? <TrendingUp className="mr-0.5 h-3 w-3" /> : <TrendingDown className="mr-0.5 h-3 w-3" />}
+                  {Math.abs(ordGrowth)}%
+                </span>
+              )}
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Companion Insight */}
-        <div className="mt-3 rounded-3xl bg-card p-5">
-          <div className="flex items-center gap-2 mb-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-r from-primary to-primary-container">
-              <Sparkles className="h-4 w-4 text-primary-foreground" />
-            </div>
-            <span className="text-sm font-bold text-foreground">Digital Companion Insight</span>
+      {/* Recent Transactions */}
+      {recentGroups.length > 0 && (
+        <div className="mt-8">
+          <h2 className="text-lg font-bold text-foreground mb-4">Recent Activity</h2>
+          <div className="space-y-5">
+            {recentGroups.map(({ label, date, transactions }) => (
+              <div key={`${label}-${date}`}>
+                <div className="flex items-baseline gap-2 mb-2">
+                  <p className={`text-xs font-bold uppercase tracking-widest ${label === "Today" ? "text-primary" : "text-muted-foreground"}`}>
+                    {label}
+                  </p>
+                  <p className="text-[10px] text-muted-foreground">{date}</p>
+                </div>
+                <div className="space-y-2">
+                  {transactions.map((t) => (
+                    <div key={t.id} className="flex items-center gap-3 rounded-3xl bg-card p-4">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-secondary">
+                        <FileText className={`h-5 w-5 ${t.type === "sale" ? "text-primary" : "text-destructive"}`} />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-bold text-foreground truncate">{t.source}</p>
+                        <p className="text-xs text-muted-foreground truncate">{t.notes || t.payment_method}</p>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <p className={`text-sm font-bold ${t.type === "sale" ? "text-success" : "text-destructive"}`}>
+                          {t.type === "sale" ? "+" : "-"}${t.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                        </p>
+                        <p className="text-[10px] text-muted-foreground">
+                          {format(new Date(t.created_at), "h:mm a")}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            Sourdough sales are up <span className="font-bold text-foreground">24%</span> compared to last Tuesday. Consider prepping an extra batch for the morning rush.
-          </p>
         </div>
-      </div>
-
-      {/* Magic Replay Card */}
-      <div className="mt-4 overflow-hidden rounded-3xl bg-card">
-        <div className="h-40 bg-gradient-to-br from-primary/10 to-primary-container/10 flex items-center justify-center">
-          <div className="text-6xl">🥐</div>
-        </div>
-        <div className="p-5">
-          <p className="text-xs font-bold uppercase tracking-widest text-primary">Magic Replay</p>
-          <h3 className="mt-2 text-xl font-bold text-foreground leading-snug">
-            Ready to launch your summer croissant series?
-          </h3>
-          <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-            BizFriend analyzed your local market trends. Artisan pastries are peaking this weekend.
-          </p>
-          <button className="mt-4 rounded-2xl bg-gradient-to-r from-primary to-primary-container px-6 py-3 text-sm font-bold text-primary-foreground shadow-md shadow-primary/20">
-            Start Planning
-          </button>
-        </div>
-      </div>
+      )}
     </div>
   );
 };
