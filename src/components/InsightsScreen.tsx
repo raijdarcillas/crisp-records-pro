@@ -90,19 +90,19 @@ const InsightsScreen = () => {
           </div>
         </div>
         {/* Bar chart */}
-        <div className="mt-5 flex items-end gap-2" style={{ height: 80 }}>
+        <div className="mt-5 flex items-end gap-2" style={{ height: '80px' }}>
           {barData.map((bar, i) => {
-            const pct = maxBar > 0 ? (bar.value / maxBar) * 100 : 0;
-            const heightPx = Math.max(pct * 0.8, 3); // 0.8 = 80px max * pct/100
+            const ratio = maxBar > 0 ? bar.value / maxBar : 0;
+            const h = bar.value > 0 ? Math.max(Math.round(ratio * 80), 4) : 0;
             return (
               <div
-                key={i}
-                className={`flex-1 rounded-lg transition-all ${
-                  i === barData.length - 1 || i === barData.length - 2
+                key={`${timeline.option}-${i}`}
+                className={`rounded-lg ${
+                  i >= barData.length - 2
                     ? "bg-gradient-to-t from-primary to-primary-container"
-                    : "bg-muted"
+                    : "bg-border"
                 }`}
-                style={{ height: `${heightPx}px` }}
+                style={{ height: `${h}px`, flex: 1 }}
               />
             );
           })}
