@@ -23,8 +23,10 @@ interface AuthContextType {
   user: User | null;
   profile: Profile | null;
   loading: boolean;
+  needsOnboarding: boolean;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
+  completeOnboarding: () => void;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -32,8 +34,10 @@ const AuthContext = createContext<AuthContextType>({
   user: null,
   profile: null,
   loading: true,
+  needsOnboarding: false,
   signOut: async () => {},
   refreshProfile: async () => {},
+  completeOnboarding: () => {},
 });
 
 export const useAuth = () => useContext(AuthContext);
