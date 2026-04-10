@@ -19,6 +19,7 @@ export type Database = {
           avatar_url: string | null
           business_name: string | null
           created_at: string
+          currency: string
           display_name: string | null
           email: string | null
           expense_categories: string[] | null
@@ -34,6 +35,7 @@ export type Database = {
           avatar_url?: string | null
           business_name?: string | null
           created_at?: string
+          currency?: string
           display_name?: string | null
           email?: string | null
           expense_categories?: string[] | null
@@ -49,6 +51,7 @@ export type Database = {
           avatar_url?: string | null
           business_name?: string | null
           created_at?: string
+          currency?: string
           display_name?: string | null
           email?: string | null
           expense_categories?: string[] | null
