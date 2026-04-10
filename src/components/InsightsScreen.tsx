@@ -3,7 +3,7 @@ import { useDailyEarnings, useTopExpense, useRecentTransactions } from "@/hooks/
 import { format } from "date-fns";
 
 const InsightsScreen = () => {
-  const { todayEarnings, barData, maxBar } = useDailyEarnings();
+  const { todayProfit, todayRevenue, todayExpenses, barData, maxBar } = useDailyEarnings();
   const topExpense = useTopExpense();
   const recentGroups = useRecentTransactions();
 
@@ -22,11 +22,21 @@ const InsightsScreen = () => {
       {/* Daily Earnings Card */}
       <div className="rounded-3xl bg-secondary p-6">
         <div className="flex items-center justify-between">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-primary">Daily Earnings</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-primary">Daily Profit</p>
         </div>
-        <p className="mt-3 text-4xl font-extrabold text-foreground">
-          ${todayEarnings.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+        <p className={`mt-3 text-4xl font-extrabold ${todayProfit >= 0 ? "text-foreground" : "text-destructive"}`}>
+          {todayProfit < 0 ? "-" : ""}${Math.abs(todayProfit).toLocaleString(undefined, { minimumFractionDigits: 2 })}
         </p>
+        <div className="mt-3 flex gap-4">
+          <div>
+            <p className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground">Revenue</p>
+            <p className="text-sm font-bold text-success">+${todayRevenue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
+          </div>
+          <div>
+            <p className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground">Expenses</p>
+            <p className="text-sm font-bold text-destructive">-${todayExpenses.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
+          </div>
+        </div>
         {/* Mini bar chart - last 7 days */}
         <div className="mt-5 flex items-end gap-2 h-20">
           {barData.map((val, i) => (

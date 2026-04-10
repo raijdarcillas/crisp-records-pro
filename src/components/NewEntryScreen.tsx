@@ -3,6 +3,7 @@ import { X, HelpCircle, Utensils, Plane, Package, MoreHorizontal, Camera, CheckC
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import bizfriendLogo from "@/assets/bizfriend-logo.png";
 
@@ -30,6 +31,7 @@ const categories = [
 
 const NewEntryScreen = ({ defaultType = "expense", onClose, onSave }: NewEntryScreenProps) => {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const [type] = useState<EntryType>(defaultType);
   const [amount, setAmount] = useState("");
   const [selectedSource, setSelectedSource] = useState("Travel");
@@ -57,6 +59,7 @@ const NewEntryScreen = ({ defaultType = "expense", onClose, onSave }: NewEntrySc
       return;
     }
     toast.success("Transaction saved!");
+    await queryClient.invalidateQueries({ queryKey: ["transactions", user?.id] });
     onSave({ type, amount, source: selectedSource, paymentMethod, notes });
   };
 
