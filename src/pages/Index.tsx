@@ -75,7 +75,7 @@ const Index = () => {
       case "insight":
         return <InsightsScreen />;
       case "settings":
-        return <ProfileScreen onClose={() => setActiveTab("ledger")} />;
+        return <ProfileScreen onClose={() => setActiveTab("ledger")} inline />;
     }
   };
 
