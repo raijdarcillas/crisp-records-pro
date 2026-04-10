@@ -1,6 +1,6 @@
-import { BookOpen, TrendingUp, Sparkles, Lock } from "lucide-react";
+import { BookOpen, TrendingUp, Settings } from "lucide-react";
 
-type Tab = "ledger" | "insight" | "magic" | "vault";
+type Tab = "ledger" | "insight" | "settings";
 
 interface BottomNavProps {
   active: Tab;
@@ -10,8 +10,7 @@ interface BottomNavProps {
 const tabs: { id: Tab; label: string; icon: React.ElementType }[] = [
   { id: "ledger", label: "LEDGER", icon: BookOpen },
   { id: "insight", label: "INSIGHTS", icon: TrendingUp },
-  { id: "magic", label: "MAGIC", icon: Sparkles },
-  { id: "vault", label: "VAULT", icon: Lock },
+  { id: "settings", label: "SETTINGS", icon: Settings },
 ];
 
 const BottomNav = ({ active, onTabChange }: BottomNavProps) => {

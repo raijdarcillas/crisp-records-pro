@@ -9,20 +9,9 @@ import SuccessScreen from "@/components/SuccessScreen";
 import InsightsScreen from "@/components/InsightsScreen";
 import ProfileScreen from "@/components/ProfileScreen";
 import { Transaction } from "@/hooks/useTransactions";
-import { Sparkles, Lock } from "lucide-react";
 
-type Tab = "ledger" | "insight" | "magic" | "vault";
-type Screen = "home" | "new-entry" | "saving" | "success" | "profile";
-
-const PlaceholderTab = ({ title, icon: Icon }: { title: string; icon: React.ElementType }) => (
-  <div className="flex flex-1 flex-col items-center justify-center gap-4 pb-28 pt-20">
-    <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-secondary">
-      <Icon className="h-8 w-8 text-primary" />
-    </div>
-    <h2 className="text-2xl font-extrabold text-foreground">{title}</h2>
-    <p className="text-sm text-muted-foreground">Coming soon</p>
-  </div>
-);
+type Tab = "ledger" | "insight" | "settings";
+type Screen = "home" | "new-entry" | "saving" | "success";
 
 const Index = () => {
   const [activeTab, setActiveTab] = useState<Tab>("ledger");
@@ -53,7 +42,6 @@ const Index = () => {
   const handleSave = useCallback(
     (entry: { type: "sale" | "expense"; amount: string }) => {
       if (editingTransaction) {
-        // For edits, skip saving animation and go straight back
         setEditingTransaction(null);
         setScreen("home");
         return;
@@ -74,10 +62,6 @@ const Index = () => {
     setActiveTab("ledger");
   }, []);
 
-  const handleOpenProfile = useCallback(() => {
-    setScreen("profile");
-  }, []);
-
   const renderTab = () => {
     switch (activeTab) {
       case "ledger":
@@ -90,16 +74,14 @@ const Index = () => {
         );
       case "insight":
         return <InsightsScreen />;
-      case "magic":
-        return <PlaceholderTab title="Magic" icon={Sparkles} />;
-      case "vault":
-        return <PlaceholderTab title="Vault" icon={Lock} />;
+      case "settings":
+        return <ProfileScreen onClose={() => setActiveTab("ledger")} />;
     }
   };
 
   return (
     <div className="mx-auto min-h-screen max-w-lg bg-background">
-      <AppHeader onOpenProfile={handleOpenProfile} />
+      {activeTab !== "settings" && <AppHeader onOpenProfile={() => setActiveTab("settings")} />}
       {renderTab()}
       <BottomNav active={activeTab} onTabChange={setActiveTab} />
 
@@ -120,7 +102,6 @@ const Index = () => {
           />
         )}
         {screen === "saving" && <SavingScreen onComplete={handleSavingComplete} />}
-        {screen === "profile" && <ProfileScreen onClose={() => setScreen("home")} />}
       </AnimatePresence>
 
       {screen === "success" && (
