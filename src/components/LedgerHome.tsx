@@ -2,6 +2,7 @@ import { FileText, ClipboardList, ArrowRight, TrendingUp, TrendingDown, Sparkles
 import { motion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWeeklyStats, useRecentTransactions } from "@/hooks/useTransactions";
+import { formatCurrency } from "@/lib/currency";
 import { format } from "date-fns";
 
 interface LedgerHomeProps {
@@ -11,7 +12,8 @@ interface LedgerHomeProps {
 
 const LedgerHome = ({ onMadeSale, onRecordExpense }: LedgerHomeProps) => {
   const { profile } = useAuth();
-  const { revenue, expenses, profit, orders, revGrowth, ordGrowth, profitGrowth } = useWeeklyStats();
+  const cc = (profile as any)?.currency ?? "PHP";
+  const { revenue, expenses, profit, orders, ordGrowth, profitGrowth } = useWeeklyStats();
   const recentGroups = useRecentTransactions();
   const businessName = profile?.business_name || "Your Business";
   const nameParts = businessName.split(" ");
@@ -79,7 +81,7 @@ const LedgerHome = ({ onMadeSale, onRecordExpense }: LedgerHomeProps) => {
             <p className="text-[10px] font-bold uppercase tracking-widest text-primary">Profit</p>
             <div className="mt-2 flex items-baseline gap-2">
               <span className={`text-2xl font-extrabold ${profit >= 0 ? "text-foreground" : "text-destructive"}`}>
-                {profit < 0 ? "-" : ""}${Math.abs(profit).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+                {formatCurrency(profit, cc, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
               </span>
               {profitGrowth !== 0 && (
                 <span className={`flex items-center text-xs font-semibold ${profitGrowth > 0 ? "text-success" : "text-destructive"}`}>
@@ -104,13 +106,13 @@ const LedgerHome = ({ onMadeSale, onRecordExpense }: LedgerHomeProps) => {
           <div className="rounded-3xl bg-secondary p-5">
             <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Revenue</p>
             <span className="mt-2 text-lg font-bold text-success">
-              +${revenue.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+              {formatCurrency(revenue, cc, { minimumFractionDigits: 0, maximumFractionDigits: 0, showSign: true })}
             </span>
           </div>
           <div className="rounded-3xl bg-secondary p-5">
             <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Expenses</p>
             <span className="mt-2 text-lg font-bold text-destructive">
-              -${expenses.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+              {formatCurrency(-expenses, cc, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
             </span>
           </div>
         </div>
@@ -141,7 +143,7 @@ const LedgerHome = ({ onMadeSale, onRecordExpense }: LedgerHomeProps) => {
                       </div>
                       <div className="text-right shrink-0">
                         <p className={`text-sm font-bold ${t.type === "sale" ? "text-success" : "text-destructive"}`}>
-                          {t.type === "sale" ? "+" : "-"}${t.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                          {formatCurrency(t.type === "sale" ? t.amount : -t.amount, cc, { showSign: true })}
                         </p>
                         <p className="text-[10px] text-muted-foreground">
                           {format(new Date(t.created_at), "h:mm a")}
