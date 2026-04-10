@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Serif+Display&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,84 +6,88 @@
 
 @layer base {
   :root {
-    --background: 220 20% 97%;
-    --foreground: 213 50% 12%;
+    --background: 240 20% 98%;
+    --foreground: 220 20% 18%;
 
     --card: 0 0% 100%;
-    --card-foreground: 213 50% 12%;
+    --card-foreground: 220 20% 18%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 213 50% 12%;
+    --popover-foreground: 220 20% 18%;
 
-    --primary: 213 50% 12%;
+    --primary: 214 100% 37%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 220 20% 94%;
-    --secondary-foreground: 213 50% 12%;
+    --primary-container: 214 100% 50%;
 
-    --muted: 220 15% 94%;
-    --muted-foreground: 215 15% 50%;
+    --secondary: 230 25% 96%;
+    --secondary-foreground: 220 20% 18%;
 
-    --accent: 25 90% 92%;
-    --accent-foreground: 213 50% 12%;
+    --muted: 230 20% 96%;
+    --muted-foreground: 220 10% 42%;
+
+    --accent: 214 100% 95%;
+    --accent-foreground: 214 100% 37%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 15% 90%;
-    --input: 220 15% 92%;
-    --ring: 213 50% 12%;
+    --border: 230 20% 92%;
+    --input: 230 20% 94%;
+    --ring: 214 100% 37%;
 
-    --radius: 1rem;
+    --radius: 1.5rem;
 
     /* Custom tokens */
-    --navy: 213 50% 12%;
-    --navy-light: 213 40% 20%;
-    --peach: 25 90% 92%;
-    --peach-dark: 20 80% 85%;
-    --sage: 160 20% 92%;
-    --label: 215 15% 50%;
+    --surface: 240 20% 98%;
+    --surface-container-low: 235 20% 97%;
+    --surface-container-lowest: 0 0% 100%;
+    --surface-container-high: 230 15% 91%;
+    --on-surface-variant: 220 8% 38%;
+    --outline-variant: 225 10% 72%;
+
     --success: 160 60% 40%;
     --gold: 35 90% 55%;
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-primary: 214 100% 37%;
+    --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 240 4.8% 95.9%;
     --sidebar-accent-foreground: 240 5.9% 10%;
     --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-ring: 214 100% 37%;
   }
 
   .dark {
-    --background: 213 50% 6%;
-    --foreground: 220 20% 95%;
-    --card: 213 45% 10%;
-    --card-foreground: 220 20% 95%;
-    --popover: 213 45% 10%;
-    --popover-foreground: 220 20% 95%;
-    --primary: 220 20% 95%;
-    --primary-foreground: 213 50% 12%;
-    --secondary: 213 40% 15%;
-    --secondary-foreground: 220 20% 95%;
-    --muted: 213 35% 18%;
-    --muted-foreground: 215 15% 60%;
-    --accent: 25 60% 20%;
-    --accent-foreground: 220 20% 95%;
+    --background: 220 20% 6%;
+    --foreground: 230 20% 95%;
+    --card: 220 18% 10%;
+    --card-foreground: 230 20% 95%;
+    --popover: 220 18% 10%;
+    --popover-foreground: 230 20% 95%;
+    --primary: 214 100% 50%;
+    --primary-foreground: 0 0% 100%;
+    --primary-container: 214 100% 60%;
+    --secondary: 220 15% 15%;
+    --secondary-foreground: 230 20% 95%;
+    --muted: 220 15% 18%;
+    --muted-foreground: 220 10% 60%;
+    --accent: 214 40% 20%;
+    --accent-foreground: 214 100% 80%;
     --destructive: 0 62% 30%;
     --destructive-foreground: 0 0% 100%;
-    --border: 213 35% 18%;
-    --input: 213 35% 18%;
-    --ring: 220 20% 80%;
+    --border: 220 15% 18%;
+    --input: 220 15% 18%;
+    --ring: 214 100% 50%;
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary: 214 100% 50%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 240 3.7% 15.9%;
     --sidebar-accent-foreground: 240 4.8% 95.9%;
     --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-ring: 214 100% 50%;
   }
 }
 
@@ -97,6 +101,7 @@
   }
 
   h1, h2, h3 {
-    font-family: 'DM Serif Display', serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800;
   }
 }
