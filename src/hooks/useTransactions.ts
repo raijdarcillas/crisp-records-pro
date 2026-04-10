@@ -67,15 +67,15 @@ export const useDailyEarnings = () => {
   const now = new Date();
   const todayStart = startOfDay(now);
   const todayEnd = endOfDay(now);
-  const yesterdayStart = startOfDay(subWeeks(now, 0));
 
   const todayTxns = (transactions ?? []).filter((t) => {
     const d = new Date(t.created_at);
     return d >= todayStart && d <= todayEnd;
   });
 
-  const todayEarnings = todayTxns.filter((t) => t.type === "sale").reduce((s, t) => s + t.amount, 0);
+  const todayRevenue = todayTxns.filter((t) => t.type === "sale").reduce((s, t) => s + t.amount, 0);
   const todayExpenses = todayTxns.filter((t) => t.type === "expense").reduce((s, t) => s + t.amount, 0);
+  const todayProfit = todayRevenue - todayExpenses;
 
   // Weekly bar data (last 7 days)
   const barData = Array.from({ length: 7 }, (_, i) => {
@@ -93,7 +93,7 @@ export const useDailyEarnings = () => {
 
   const maxBar = Math.max(...barData, 1);
 
-  return { todayEarnings, todayExpenses, barData, maxBar };
+  return { todayProfit, todayRevenue, todayExpenses, barData, maxBar };
 };
 
 export const useTopExpense = () => {
