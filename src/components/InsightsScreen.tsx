@@ -1,8 +1,12 @@
 import { TrendingUp, FileText, Zap, ArrowRight } from "lucide-react";
 import { useDailyEarnings, useTopExpense, useRecentTransactions } from "@/hooks/useTransactions";
+import { useAuth } from "@/contexts/AuthContext";
+import { formatCurrency } from "@/lib/currency";
 import { format } from "date-fns";
 
 const InsightsScreen = () => {
+  const { profile } = useAuth();
+  const cc = (profile as any)?.currency ?? "PHP";
   const { todayProfit, todayRevenue, todayExpenses, barData, maxBar } = useDailyEarnings();
   const topExpense = useTopExpense();
   const recentGroups = useRecentTransactions();
@@ -19,22 +23,22 @@ const InsightsScreen = () => {
         </p>
       </div>
 
-      {/* Daily Earnings Card */}
+      {/* Daily Profit Card */}
       <div className="rounded-3xl bg-secondary p-6">
         <div className="flex items-center justify-between">
           <p className="text-[10px] font-bold uppercase tracking-widest text-primary">Daily Profit</p>
         </div>
         <p className={`mt-3 text-4xl font-extrabold ${todayProfit >= 0 ? "text-foreground" : "text-destructive"}`}>
-          {todayProfit < 0 ? "-" : ""}${Math.abs(todayProfit).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+          {formatCurrency(todayProfit, cc)}
         </p>
         <div className="mt-3 flex gap-4">
           <div>
             <p className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground">Revenue</p>
-            <p className="text-sm font-bold text-success">+${todayRevenue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
+            <p className="text-sm font-bold text-success">{formatCurrency(todayRevenue, cc, { showSign: true })}</p>
           </div>
           <div>
             <p className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground">Expenses</p>
-            <p className="text-sm font-bold text-destructive">-${todayExpenses.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
+            <p className="text-sm font-bold text-destructive">{formatCurrency(-todayExpenses, cc)}</p>
           </div>
         </div>
         {/* Mini bar chart - last 7 days */}
@@ -74,7 +78,7 @@ const InsightsScreen = () => {
           </div>
         </div>
         <p className="mt-3 text-2xl font-extrabold text-foreground">
-          ${topExpense.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+          {formatCurrency(topExpense.amount, cc)}
         </p>
         {topExpense.percentage > 0 && (
           <div className="mt-2 flex items-center gap-2">
@@ -89,7 +93,7 @@ const InsightsScreen = () => {
         )}
       </div>
 
-      {/* Weekly Pulse - Real transactions */}
+      {/* Weekly Pulse */}
       <div className="mt-8">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold text-foreground">Weekly Pulse</h2>
@@ -124,7 +128,7 @@ const InsightsScreen = () => {
                       </div>
                       <div className="text-right shrink-0">
                         <p className={`text-sm font-bold ${t.type === "sale" ? "text-success" : "text-destructive"}`}>
-                          {t.type === "sale" ? "+" : "-"}${t.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                          {formatCurrency(t.type === "sale" ? t.amount : -t.amount, cc, { showSign: true })}
                         </p>
                         <p className="text-[10px] text-muted-foreground">
                           {format(new Date(t.created_at), "h:mm a")}

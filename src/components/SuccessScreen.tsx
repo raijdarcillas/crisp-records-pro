@@ -1,6 +1,7 @@
 import { CheckCircle2, TrendingUp } from "lucide-react";
 import { motion } from "framer-motion";
-
+import { useAuth } from "@/contexts/AuthContext";
+import { formatCurrency } from "@/lib/currency";
 interface SuccessScreenProps {
   amount: string;
   type: "sale" | "expense";
@@ -8,7 +9,9 @@ interface SuccessScreenProps {
 }
 
 const SuccessScreen = ({ amount, type, onViewLedger }: SuccessScreenProps) => {
-  const displayAmount = parseFloat(amount || "0").toFixed(2);
+  const { profile } = useAuth();
+  const cc = (profile as any)?.currency ?? "PHP";
+  const displayAmount = formatCurrency(parseFloat(amount || "0"), cc);
 
   return (
     <motion.div
@@ -43,7 +46,7 @@ const SuccessScreen = ({ amount, type, onViewLedger }: SuccessScreenProps) => {
             Summary
           </p>
           <h3 className="mt-2 text-2xl font-extrabold text-foreground">
-            You {type === "sale" ? "earned" : "spent"} ${displayAmount} today
+            You {type === "sale" ? "earned" : "spent"} {displayAmount} today
           </h3>
           <p className="mt-2 text-sm text-muted-foreground">
             A 12% {type === "sale" ? "increase" : "decrease"} compared to yesterday's closing ledger.

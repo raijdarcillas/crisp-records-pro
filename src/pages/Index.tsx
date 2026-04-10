@@ -7,10 +7,11 @@ import NewEntryScreen from "@/components/NewEntryScreen";
 import SavingScreen from "@/components/SavingScreen";
 import SuccessScreen from "@/components/SuccessScreen";
 import InsightsScreen from "@/components/InsightsScreen";
+import ProfileScreen from "@/components/ProfileScreen";
 import { Sparkles, Lock } from "lucide-react";
 
 type Tab = "ledger" | "insight" | "magic" | "vault";
-type Screen = "home" | "new-entry" | "saving" | "success";
+type Screen = "home" | "new-entry" | "saving" | "success" | "profile";
 
 const PlaceholderTab = ({ title, icon: Icon }: { title: string; icon: React.ElementType }) => (
   <div className="flex flex-1 flex-col items-center justify-center gap-4 pb-28 pt-20">
@@ -57,6 +58,10 @@ const Index = () => {
     setActiveTab("ledger");
   }, []);
 
+  const handleOpenProfile = useCallback(() => {
+    setScreen("profile");
+  }, []);
+
   const renderTab = () => {
     switch (activeTab) {
       case "ledger":
@@ -72,7 +77,7 @@ const Index = () => {
 
   return (
     <div className="mx-auto min-h-screen max-w-lg bg-background">
-      <AppHeader />
+      <AppHeader onOpenProfile={handleOpenProfile} />
       {renderTab()}
       <BottomNav active={activeTab} onTabChange={setActiveTab} />
 
@@ -85,6 +90,7 @@ const Index = () => {
           />
         )}
         {screen === "saving" && <SavingScreen onComplete={handleSavingComplete} />}
+        {screen === "profile" && <ProfileScreen onClose={() => setScreen("home")} />}
       </AnimatePresence>
 
       {screen === "success" && (

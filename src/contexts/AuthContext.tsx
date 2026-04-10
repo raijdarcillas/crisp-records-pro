@@ -14,6 +14,7 @@ interface Profile {
   phone: string | null;
   sales_categories: string[] | null;
   expense_categories: string[] | null;
+  currency: string;
 }
 
 interface AuthContextType {
