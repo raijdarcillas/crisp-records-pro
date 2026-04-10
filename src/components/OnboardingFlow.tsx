@@ -55,6 +55,8 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
   const canProceed = () => {
     if (step === 2) return businessName.trim().length > 0;
     if (step === 3) return ownerName.trim().length > 0;
+    if (step === 6) return salesCategories.length >= 1;
+    if (step === 7) return expenseCategories.length >= 1;
     return true;
   };
 
