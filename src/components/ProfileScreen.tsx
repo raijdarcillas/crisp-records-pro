@@ -17,7 +17,7 @@ interface ProfileScreenProps {
   inline?: boolean;
 }
 
-const ProfileScreen = ({ onClose }: ProfileScreenProps) => {
+const ProfileScreen = ({ onClose, inline }: ProfileScreenProps) => {
   const { profile, refreshProfile } = useAuth();
   const [saving, setSaving] = useState(false);
 
@@ -59,30 +59,26 @@ const ProfileScreen = ({ onClose }: ProfileScreenProps) => {
     }
     toast.success("Profile updated!");
     await refreshProfile();
-    onClose();
+    if (!inline) onClose();
   };
 
   const currencyInfo = getCurrencyInfo(currency);
 
-  return (
-    <motion.div
-      initial={{ x: "100%" }}
-      animate={{ x: 0 }}
-      exit={{ x: "100%" }}
-      transition={{ type: "spring", damping: 30, stiffness: 300 }}
-      className="fixed inset-0 z-50 flex flex-col bg-background"
-    >
+  const content = (
+    <>
       <div className="flex items-center gap-3 px-5 py-4">
-        <button
-          onClick={onClose}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-muted-foreground"
-        >
-          <ArrowLeft className="h-5 w-5" />
-        </button>
+        {!inline && (
+          <button
+            onClick={onClose}
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-muted-foreground"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </button>
+        )}
         <h1 className="text-xl font-extrabold text-foreground">Profile Settings</h1>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-5 pb-32">
+      <div className={`flex-1 overflow-y-auto px-5 ${inline ? "pb-40" : "pb-32"}`}>
         <Section title="Business Information">
           <Field icon={Building2} label="Business Name" value={businessName} onChange={setBusinessName} placeholder="Your business name" />
           <Field icon={User} label="Owner Name" value={ownerName} onChange={setOwnerName} placeholder="Owner's full name" />
