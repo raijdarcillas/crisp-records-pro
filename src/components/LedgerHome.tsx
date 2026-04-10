@@ -209,6 +209,40 @@ const LedgerHome = ({ onMadeSale, onRecordExpense, onEditTransaction }: LedgerHo
           </div>
         </div>
       )}
+
+      {/* Delete Confirmation Dialog */}
+      {confirmDeleteId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 px-8" onClick={() => setConfirmDeleteId(null)}>
+          <motion.div
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            className="w-full max-w-sm rounded-3xl bg-card p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-destructive/10 mx-auto">
+              <AlertTriangle className="h-6 w-6 text-destructive" />
+            </div>
+            <h3 className="mt-4 text-center text-lg font-extrabold text-foreground">Delete Transaction?</h3>
+            <p className="mt-2 text-center text-sm text-muted-foreground">
+              This action cannot be undone. The transaction will be permanently removed from your ledger.
+            </p>
+            <div className="mt-6 flex gap-3">
+              <button
+                onClick={() => setConfirmDeleteId(null)}
+                className="flex-1 rounded-2xl bg-secondary py-3 text-sm font-bold text-foreground transition-all active:scale-[0.98]"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => handleDelete(confirmDeleteId)}
+                className="flex-1 rounded-2xl bg-destructive py-3 text-sm font-bold text-destructive-foreground transition-all active:scale-[0.98]"
+              >
+                Delete
+              </button>
+            </div>
+          </motion.div>
+        </div>
+      )}
     </div>
   );
 };
