@@ -22,12 +22,12 @@ export type Database = {
           currency: string
           display_name: string | null
           email: string | null
-          expense_categories: string[] | null
+          expense_categories: Json | null
           id: string
           location: string | null
           owner_name: string | null
           phone: string | null
-          sales_categories: string[] | null
+          sales_categories: Json | null
           updated_at: string
           user_id: string
         }
@@ -38,12 +38,12 @@ export type Database = {
           currency?: string
           display_name?: string | null
           email?: string | null
-          expense_categories?: string[] | null
+          expense_categories?: Json | null
           id?: string
           location?: string | null
           owner_name?: string | null
           phone?: string | null
-          sales_categories?: string[] | null
+          sales_categories?: Json | null
           updated_at?: string
           user_id: string
         }
@@ -54,12 +54,12 @@ export type Database = {
           currency?: string
           display_name?: string | null
           email?: string | null
-          expense_categories?: string[] | null
+          expense_categories?: Json | null
           id?: string
           location?: string | null
           owner_name?: string | null
           phone?: string | null
-          sales_categories?: string[] | null
+          sales_categories?: Json | null
           updated_at?: string
           user_id?: string
         }

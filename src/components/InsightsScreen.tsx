@@ -1,15 +1,25 @@
-import { TrendingUp, FileText, Zap, ArrowRight } from "lucide-react";
+import { Zap } from "lucide-react";
 import { useDailyEarnings, useTopExpense, useRecentTransactions } from "@/hooks/useTransactions";
 import { useAuth } from "@/contexts/AuthContext";
 import { formatCurrency } from "@/lib/currency";
+import { getIconComponent, DEFAULT_SALES_CATEGORIES, DEFAULT_EXPENSE_CATEGORIES } from "@/lib/categories";
 import { format } from "date-fns";
 
 const InsightsScreen = () => {
   const { profile } = useAuth();
-  const cc = (profile as any)?.currency ?? "PHP";
+  const cc = profile?.currency ?? "PHP";
   const { todayProfit, todayRevenue, todayExpenses, barData, maxBar } = useDailyEarnings();
   const topExpense = useTopExpense();
   const recentGroups = useRecentTransactions();
+
+  const allCats = [
+    ...(profile?.sales_categories ?? DEFAULT_SALES_CATEGORIES),
+    ...(profile?.expense_categories ?? DEFAULT_EXPENSE_CATEGORIES),
+  ];
+  const catIconMap: Record<string, string> = {};
+  allCats.forEach((c) => { catIconMap[c.name] = c.icon; });
+
+  const TopExpenseIcon = getIconComponent(catIconMap[topExpense.category] ?? "tag");
 
   return (
     <div className="px-5 pb-28">
@@ -71,7 +81,7 @@ const InsightsScreen = () => {
         <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Top Expense</p>
         <div className="mt-3 flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-secondary">
-            <FileText className="h-5 w-5 text-primary" />
+            <TopExpenseIcon className="h-5 w-5 text-primary" />
           </div>
           <div>
             <p className="text-sm font-bold text-foreground">{topExpense.category}</p>
@@ -114,28 +124,32 @@ const InsightsScreen = () => {
                 </p>
                 <p className="text-[10px] text-muted-foreground">{date}</p>
                 <div className="mt-2 space-y-2">
-                  {transactions.map((t) => (
-                    <div
-                      key={t.id}
-                      className={`flex items-center gap-3 rounded-3xl bg-card p-4 ${label === "Today" ? "border-l-4 border-primary" : ""}`}
-                    >
-                      <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-secondary">
-                        <FileText className={`h-5 w-5 ${t.type === "sale" ? "text-primary" : "text-destructive"}`} />
+                  {transactions.map((t) => {
+                    const catIcon = catIconMap[t.source] ?? "tag";
+                    const CatIcon = getIconComponent(catIcon);
+                    return (
+                      <div
+                        key={t.id}
+                        className={`flex items-center gap-3 rounded-3xl bg-card p-4 ${label === "Today" ? "border-l-4 border-primary" : ""}`}
+                      >
+                        <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-secondary">
+                          <CatIcon className={`h-5 w-5 ${t.type === "sale" ? "text-primary" : "text-destructive"}`} />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-bold text-foreground truncate">{t.source}</p>
+                          <p className="text-xs text-muted-foreground truncate">{t.notes || t.payment_method}</p>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <p className={`text-sm font-bold ${t.type === "sale" ? "text-success" : "text-destructive"}`}>
+                            {formatCurrency(t.type === "sale" ? t.amount : -t.amount, cc, { showSign: true })}
+                          </p>
+                          <p className="text-[10px] text-muted-foreground">
+                            {format(new Date(t.created_at), "h:mm a")}
+                          </p>
+                        </div>
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-bold text-foreground truncate">{t.source}</p>
-                        <p className="text-xs text-muted-foreground truncate">{t.notes || t.payment_method}</p>
-                      </div>
-                      <div className="text-right shrink-0">
-                        <p className={`text-sm font-bold ${t.type === "sale" ? "text-success" : "text-destructive"}`}>
-                          {formatCurrency(t.type === "sale" ? t.amount : -t.amount, cc, { showSign: true })}
-                        </p>
-                        <p className="text-[10px] text-muted-foreground">
-                          {format(new Date(t.created_at), "h:mm a")}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             ))}

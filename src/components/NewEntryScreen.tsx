@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { X, HelpCircle, Tag, Camera, CheckCircle } from "lucide-react";
+import { HelpCircle, Camera, CheckCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { getCurrencyInfo } from "@/lib/currency";
+import { Category, getIconComponent, DEFAULT_SALES_CATEGORIES, DEFAULT_EXPENSE_CATEGORIES } from "@/lib/categories";
 import bizfriendLogo from "@/assets/bizfriend-logo.png";
 
 type EntryType = "sale" | "expense";
@@ -21,22 +22,34 @@ interface NewEntryScreenProps {
     paymentMethod: PaymentMethod;
     notes: string;
   }) => void;
+  /** If provided, pre-fill fields for editing */
+  editTransaction?: {
+    id: string;
+    type: EntryType;
+    amount: number;
+    source: string;
+    payment_method: string;
+    notes: string | null;
+  };
 }
 
-
-const NewEntryScreen = ({ defaultType = "expense", onClose, onSave }: NewEntryScreenProps) => {
+const NewEntryScreen = ({ defaultType = "expense", onClose, onSave, editTransaction }: NewEntryScreenProps) => {
   const { user, profile } = useAuth();
   const queryClient = useQueryClient();
-  const cc = getCurrencyInfo((profile as any)?.currency);
-  const [type] = useState<EntryType>(defaultType);
-  const categories = type === "sale"
-    ? (profile?.sales_categories ?? ["Sales", "Services", "Products", "Other"])
-    : (profile?.expense_categories ?? ["Meals", "Travel", "Supplies", "Other"]);
-  const [amount, setAmount] = useState("");
-  const [selectedSource, setSelectedSource] = useState(categories[0] ?? "Other");
-  const [paymentMethod] = useState<PaymentMethod>("bank");
-  const [notes, setNotes] = useState("");
+  const cc = getCurrencyInfo(profile?.currency);
+  const [type] = useState<EntryType>(editTransaction?.type ?? defaultType);
+
+  const categories: Category[] = type === "sale"
+    ? (profile?.sales_categories ?? DEFAULT_SALES_CATEGORIES)
+    : (profile?.expense_categories ?? DEFAULT_EXPENSE_CATEGORIES);
+
+  const [amount, setAmount] = useState(editTransaction ? String(editTransaction.amount) : "");
+  const [selectedSource, setSelectedSource] = useState(editTransaction?.source ?? categories[0]?.name ?? "Other");
+  const [paymentMethod] = useState<PaymentMethod>((editTransaction?.payment_method as PaymentMethod) ?? "bank");
+  const [notes, setNotes] = useState(editTransaction?.notes ?? "");
   const [saving, setSaving] = useState(false);
+
+  const isEditing = !!editTransaction;
 
   const handleSave = async () => {
     if (!amount || parseFloat(amount) <= 0) {
@@ -44,20 +57,40 @@ const NewEntryScreen = ({ defaultType = "expense", onClose, onSave }: NewEntrySc
       return;
     }
     setSaving(true);
-    const { error } = await supabase.from("transactions").insert({
-      type,
-      amount: parseFloat(amount),
-      source: selectedSource,
-      payment_method: paymentMethod,
-      notes: notes || null,
-      user_id: user?.id,
-    });
-    setSaving(false);
-    if (error) {
-      toast.error("Failed to save transaction");
-      return;
+
+    if (isEditing) {
+      const { error } = await supabase
+        .from("transactions")
+        .update({
+          amount: parseFloat(amount),
+          source: selectedSource,
+          payment_method: paymentMethod,
+          notes: notes || null,
+        })
+        .eq("id", editTransaction.id);
+      setSaving(false);
+      if (error) {
+        toast.error("Failed to update transaction");
+        return;
+      }
+      toast.success("Transaction updated!");
+    } else {
+      const { error } = await supabase.from("transactions").insert({
+        type,
+        amount: parseFloat(amount),
+        source: selectedSource,
+        payment_method: paymentMethod,
+        notes: notes || null,
+        user_id: user?.id,
+      });
+      setSaving(false);
+      if (error) {
+        toast.error("Failed to save transaction");
+        return;
+      }
+      toast.success("Transaction saved!");
     }
-    toast.success("Transaction saved!");
+
     await queryClient.invalidateQueries({ queryKey: ["transactions", user?.id] });
     onSave({ type, amount, source: selectedSource, paymentMethod, notes });
   };
@@ -82,11 +115,14 @@ const NewEntryScreen = ({ defaultType = "expense", onClose, onSave }: NewEntrySc
       </div>
 
       <div className="flex-1 overflow-y-auto px-5 pb-40">
-        {/* Title */}
         <div className="py-4">
-          <h1 className="text-3xl font-extrabold text-foreground">New Transaction</h1>
+          <h1 className="text-3xl font-extrabold text-foreground">
+            {isEditing ? "Edit Transaction" : "New Transaction"}
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Let's record your latest business movement together.
+            {isEditing
+              ? "Update the details of your transaction."
+              : "Let's record your latest business movement together."}
           </p>
         </div>
 
@@ -115,19 +151,20 @@ const NewEntryScreen = ({ defaultType = "expense", onClose, onSave }: NewEntrySc
           </p>
           <div className="mt-3 flex flex-wrap gap-3">
             {categories.map((cat) => {
-              const isSelected = selectedSource === cat;
+              const isSelected = selectedSource === cat.name;
+              const IconComp = getIconComponent(cat.icon);
               return (
                 <button
-                  key={cat}
-                  onClick={() => setSelectedSource(cat)}
+                  key={cat.name}
+                  onClick={() => setSelectedSource(cat.name)}
                   className={`flex items-center gap-2 rounded-2xl py-3 px-4 text-xs font-semibold transition-all ${
                     isSelected
                       ? "bg-gradient-to-r from-primary to-primary-container text-primary-foreground shadow-lg shadow-primary/20"
                       : "bg-card text-muted-foreground"
                   }`}
                 >
-                  <Tag className="h-4 w-4" />
-                  {cat}
+                  <IconComp className="h-4 w-4" />
+                  {cat.name}
                 </button>
               );
             })}
@@ -149,11 +186,13 @@ const NewEntryScreen = ({ defaultType = "expense", onClose, onSave }: NewEntrySc
         </div>
 
         {/* Add Receipt */}
-        <div className="mt-4 rounded-3xl border-2 border-dashed border-border bg-card p-6 text-center">
-          <Camera className="mx-auto h-8 w-8 text-muted-foreground/40" />
-          <p className="mt-2 text-sm font-bold text-foreground">Add Receipt</p>
-          <p className="text-xs text-muted-foreground">Capture or upload photo</p>
-        </div>
+        {!isEditing && (
+          <div className="mt-4 rounded-3xl border-2 border-dashed border-border bg-card p-6 text-center">
+            <Camera className="mx-auto h-8 w-8 text-muted-foreground/40" />
+            <p className="mt-2 text-sm font-bold text-foreground">Add Receipt</p>
+            <p className="text-xs text-muted-foreground">Capture or upload photo</p>
+          </div>
+        )}
       </div>
 
       {/* Bottom Actions */}
@@ -164,10 +203,10 @@ const NewEntryScreen = ({ defaultType = "expense", onClose, onSave }: NewEntrySc
           className="flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-primary to-primary-container py-4 text-base font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-transform active:scale-[0.98] disabled:opacity-60"
         >
           <CheckCircle className="h-5 w-5" />
-          {saving ? "Saving..." : "Save Transaction"}
+          {saving ? "Saving..." : isEditing ? "Update Transaction" : "Save Transaction"}
         </button>
         <button onClick={onClose} className="mt-3 w-full py-2 text-center text-sm font-bold uppercase tracking-widest text-muted-foreground">
-          Discard Changes
+          {isEditing ? "Cancel" : "Discard Changes"}
         </button>
       </div>
     </motion.div>
