@@ -94,11 +94,12 @@ const ProfileScreen = ({ onClose, inline }: ProfileScreenProps) => {
             <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2">
               Default Currency
             </p>
-            <select
-              value={currency}
-              onChange={(e) => setCurrency(e.target.value)}
-              className="w-full rounded-xl bg-secondary p-3 pr-8 text-sm font-semibold text-foreground outline-none focus:ring-2 focus:ring-primary appearance-none"
-            >
+            <div className="relative">
+              <select
+                value={currency}
+                onChange={(e) => setCurrency(e.target.value)}
+                className="w-full rounded-xl bg-secondary p-3 pr-10 text-sm font-semibold text-foreground outline-none focus:ring-2 focus:ring-primary appearance-none"
+              >
               {CURRENCIES.map((c) => (
                 <option key={c.code} value={c.code}>
                   {c.symbol} — {c.code} ({c.name})
