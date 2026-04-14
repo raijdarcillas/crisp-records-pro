@@ -94,17 +94,22 @@ const ProfileScreen = ({ onClose, inline }: ProfileScreenProps) => {
             <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2">
               Default Currency
             </p>
-            <select
-              value={currency}
-              onChange={(e) => setCurrency(e.target.value)}
-              className="w-full rounded-xl bg-secondary p-3 pr-8 text-sm font-semibold text-foreground outline-none focus:ring-2 focus:ring-primary appearance-none"
-            >
+            <div className="relative">
+              <select
+                value={currency}
+                onChange={(e) => setCurrency(e.target.value)}
+                className="w-full rounded-xl bg-secondary p-3 pr-10 text-sm font-semibold text-foreground outline-none focus:ring-2 focus:ring-primary appearance-none"
+              >
               {CURRENCIES.map((c) => (
                 <option key={c.code} value={c.code}>
                   {c.symbol} — {c.code} ({c.name})
                 </option>
               ))}
             </select>
+              <svg className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
+              </svg>
+            </div>
             <p className="mt-2 text-xs text-muted-foreground">
               Currently: {currencyInfo.symbol} {currencyInfo.name}
             </p>

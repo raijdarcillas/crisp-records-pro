@@ -198,7 +198,7 @@ const InsightsScreen = () => {
                     return (
                       <div
                         key={t.id}
-                        className="flex items-center gap-3 rounded-3xl bg-card p-4"
+                        className="flex items-center gap-3 rounded-3xl bg-card px-4 py-5"
                       >
                         <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-secondary">
                           <CatIcon className={`h-5 w-5 ${t.type === "sale" ? "text-primary" : "text-destructive"}`} />
