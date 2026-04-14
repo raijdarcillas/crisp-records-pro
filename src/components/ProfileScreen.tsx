@@ -106,6 +106,10 @@ const ProfileScreen = ({ onClose, inline }: ProfileScreenProps) => {
                 </option>
               ))}
             </select>
+              <svg className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
+              </svg>
+            </div>
             <p className="mt-2 text-xs text-muted-foreground">
               Currently: {currencyInfo.symbol} {currencyInfo.name}
             </p>
