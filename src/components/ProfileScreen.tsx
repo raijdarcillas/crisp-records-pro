@@ -18,7 +18,7 @@ interface ProfileScreenProps {
 }
 
 const ProfileScreen = ({ onClose, inline }: ProfileScreenProps) => {
-  const { profile, refreshProfile } = useAuth();
+  const { profile, refreshProfile, signOut } = useAuth();
   const [saving, setSaving] = useState(false);
 
   const [businessName, setBusinessName] = useState(profile?.business_name ?? "");
@@ -130,6 +130,16 @@ const ProfileScreen = ({ onClose, inline }: ProfileScreenProps) => {
             onChange={setExpenseCats}
             accentColor="text-destructive"
           />
+        </Section>
+
+        <Section title="Account">
+          <button
+            onClick={signOut}
+            className="flex w-full items-center gap-3 rounded-2xl bg-card p-4 text-destructive transition-colors hover:bg-destructive/10"
+          >
+            <LogOut className="h-4 w-4 shrink-0" />
+            <span className="text-sm font-semibold">Sign Out</span>
+          </button>
         </Section>
       </div>
 
