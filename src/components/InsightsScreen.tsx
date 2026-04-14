@@ -22,13 +22,16 @@ const EXPENSE_COLORS = [
   "hsl(35 80% 55%)",
 ];
 
-const InsightsScreen = () => {
+interface InsightsScreenProps {
+  timeline: ReturnType<typeof useTimelineFilter>["timeline"];
+  setTimeline: ReturnType<typeof useTimelineFilter>["setTimeline"];
+}
+
+const InsightsScreen = ({ timeline, setTimeline }: InsightsScreenProps) => {
   const { profile } = useAuth();
   const cc = profile?.currency ?? "PHP";
 
   const {
-    timeline,
-    setTimeline,
     filtered,
     stats,
     barData,
@@ -37,7 +40,7 @@ const InsightsScreen = () => {
     topSale,
     topExpense,
     rangeLabel,
-  } = useTimelineFilter();
+  } = useTimelineFilter(timeline, setTimeline);
 
   const { salesBreakdown, expenseBreakdown } = categoryBreakdown;
 
