@@ -24,6 +24,7 @@ const LedgerHome = ({ onMadeSale, onRecordExpense, onEditTransaction }: LedgerHo
   const queryClient = useQueryClient();
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [showAllTransactions, setShowAllTransactions] = useState(false);
 
   const businessName = profile?.business_name || "Your Business";
   const nameParts = businessName.split(" ");
@@ -74,8 +75,8 @@ const LedgerHome = ({ onMadeSale, onRecordExpense, onEditTransaction }: LedgerHo
           <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-secondary">
             <FileText className="h-6 w-6 text-primary" />
           </div>
-          <h3 className="text-xl font-bold text-foreground">Made a Sale</h3>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <h3 className="text-xl font-bold text-foreground pr-14">Made a Sale</h3>
+          <p className="mt-1 text-sm text-muted-foreground pr-14">
             Track new revenue and update your inventory automatically.
           </p>
           <div className="absolute bottom-5 right-5 flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-primary to-primary-container text-primary-foreground shadow-md">
@@ -91,8 +92,8 @@ const LedgerHome = ({ onMadeSale, onRecordExpense, onEditTransaction }: LedgerHo
           <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-secondary">
             <ClipboardList className="h-6 w-6 text-muted-foreground" />
           </div>
-          <h3 className="text-xl font-bold text-foreground">Recorded an Expense</h3>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <h3 className="text-xl font-bold text-foreground pr-14">Recorded an Expense</h3>
+          <p className="mt-1 text-sm text-muted-foreground pr-14">
             Snap a receipt or log costs to keep your margins healthy.
           </p>
           <div className="absolute bottom-5 right-5 flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-primary to-primary-container text-primary-foreground shadow-md">
@@ -154,7 +155,23 @@ const LedgerHome = ({ onMadeSale, onRecordExpense, onEditTransaction }: LedgerHo
         <div className="mt-8">
           <h2 className="text-lg font-bold text-foreground mb-4">Recent Activity</h2>
           <div className="space-y-5">
-            {recentGroups.map(({ label, date, transactions }) => (
+            {(() => {
+              // Flatten all transactions to limit to 5
+              const allTxns = recentGroups.flatMap(g => g.transactions.map(t => ({ ...t, groupLabel: g.label, groupDate: g.date })));
+              const visibleTxns = showAllTransactions ? allTxns : allTxns.slice(0, 5);
+              const hasMore = allTxns.length > 5;
+
+              // Re-group visible transactions
+              const visibleGroups: { label: string; date: string; transactions: typeof allTxns }[] = [];
+              visibleTxns.forEach(t => {
+                const existing = visibleGroups.find(g => g.label === t.groupLabel && g.date === t.groupDate);
+                if (existing) existing.transactions.push(t);
+                else visibleGroups.push({ label: t.groupLabel, date: t.groupDate, transactions: [t] });
+              });
+
+              return (
+                <>
+                  {visibleGroups.map(({ label, date, transactions }) => (
               <div key={`${label}-${date}`}>
                 <div className="flex items-baseline gap-2 mb-2">
                   <p className={`text-xs font-bold uppercase tracking-widest ${label === "Today" ? "text-primary" : "text-muted-foreground"}`}>
@@ -206,6 +223,25 @@ const LedgerHome = ({ onMadeSale, onRecordExpense, onEditTransaction }: LedgerHo
                 </div>
               </div>
             ))}
+                  {hasMore && !showAllTransactions && (
+                    <button
+                      onClick={() => setShowAllTransactions(true)}
+                      className="w-full rounded-2xl bg-secondary py-3 text-sm font-bold text-primary transition-all active:scale-[0.98]"
+                    >
+                      View More
+                    </button>
+                  )}
+                  {showAllTransactions && hasMore && (
+                    <button
+                      onClick={() => setShowAllTransactions(false)}
+                      className="w-full rounded-2xl bg-secondary py-3 text-sm font-bold text-muted-foreground transition-all active:scale-[0.98]"
+                    >
+                      Show Less
+                    </button>
+                  )}
+                </>
+              );
+            })()}
           </div>
         </div>
       )}
