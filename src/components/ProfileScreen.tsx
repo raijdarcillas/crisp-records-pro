@@ -23,7 +23,6 @@ const ProfileScreen = ({ onClose, inline }: ProfileScreenProps) => {
 
   const [businessName, setBusinessName] = useState(profile?.business_name ?? "");
   const [ownerName, setOwnerName] = useState(profile?.owner_name ?? "");
-  const [displayName, setDisplayName] = useState(profile?.display_name ?? "");
   const [location, setLocation] = useState(profile?.location ?? "");
   const [phone, setPhone] = useState(profile?.phone ?? "");
   const [email, setEmail] = useState(profile?.email ?? "");
@@ -43,7 +42,7 @@ const ProfileScreen = ({ onClose, inline }: ProfileScreenProps) => {
       .update({
         business_name: businessName || null,
         owner_name: ownerName || null,
-        display_name: displayName || null,
+        display_name: ownerName || null,
         location: location || null,
         phone: phone || null,
         email: email || null,
@@ -82,7 +81,6 @@ const ProfileScreen = ({ onClose, inline }: ProfileScreenProps) => {
         <Section title="Business Information">
           <Field icon={Building2} label="Business Name" value={businessName} onChange={setBusinessName} placeholder="Your business name" />
           <Field icon={User} label="Owner Name" value={ownerName} onChange={setOwnerName} placeholder="Owner's full name" />
-          <Field icon={User} label="Display Name" value={displayName} onChange={setDisplayName} placeholder="Display name" />
           <Field icon={MapPin} label="Location" value={location} onChange={setLocation} placeholder="City, Country" />
         </Section>
 
@@ -99,7 +97,7 @@ const ProfileScreen = ({ onClose, inline }: ProfileScreenProps) => {
             <select
               value={currency}
               onChange={(e) => setCurrency(e.target.value)}
-              className="w-full rounded-xl bg-secondary p-3 text-sm font-semibold text-foreground outline-none focus:ring-2 focus:ring-primary"
+              className="w-full rounded-xl bg-secondary p-3 pr-8 text-sm font-semibold text-foreground outline-none focus:ring-2 focus:ring-primary appearance-none"
             >
               {CURRENCIES.map((c) => (
                 <option key={c.code} value={c.code}>
@@ -131,14 +129,16 @@ const ProfileScreen = ({ onClose, inline }: ProfileScreenProps) => {
       </div>
 
       <div className={`fixed ${inline ? "bottom-16" : "bottom-0"} left-0 right-0 bg-background px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3`}>
-        <button
-          onClick={handleSave}
-          disabled={saving}
-          className="flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-primary to-primary-container py-4 text-base font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-transform active:scale-[0.98] disabled:opacity-60"
-        >
-          <Save className="h-5 w-5" />
-          {saving ? "Saving..." : "Save Changes"}
-        </button>
+        <div className="mx-auto max-w-sm">
+          <button
+            onClick={handleSave}
+            disabled={saving}
+            className="flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-primary to-primary-container py-4 text-base font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-transform active:scale-[0.98] disabled:opacity-60"
+          >
+            <Save className="h-5 w-5" />
+            {saving ? "Saving..." : "Save Changes"}
+          </button>
+        </div>
       </div>
     </>
   );

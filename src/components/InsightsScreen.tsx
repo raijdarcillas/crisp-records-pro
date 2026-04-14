@@ -185,18 +185,20 @@ const InsightsScreen = () => {
           <div className="mt-5 space-y-5">
             {recentGroups.map(({ label, date, transactions }) => (
               <div key={`${label}-${date}`}>
-                <p className={`text-xs font-bold uppercase tracking-widest ${label === "Today" ? "text-primary" : "text-muted-foreground"}`}>
-                  {label}
-                </p>
-                <p className="text-[10px] text-muted-foreground">{date}</p>
-                <div className="mt-2 space-y-2">
+                <div className="flex items-baseline gap-2 mb-2">
+                  <p className={`text-xs font-bold uppercase tracking-widest ${label === "Today" ? "text-primary" : "text-muted-foreground"}`}>
+                    {label}
+                  </p>
+                  <p className="text-[10px] text-muted-foreground">{date}</p>
+                </div>
+                <div className="space-y-2">
                   {transactions.map((t) => {
                     const catIcon = catIconMap[t.source] ?? "tag";
                     const CatIcon = getIconComponent(catIcon);
                     return (
                       <div
                         key={t.id}
-                        className={`flex items-center gap-3 rounded-3xl bg-card p-4 ${label === "Today" ? "border-l-4 border-primary" : ""}`}
+                        className="flex items-center gap-3 rounded-3xl bg-card p-4"
                       >
                         <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-secondary">
                           <CatIcon className={`h-5 w-5 ${t.type === "sale" ? "text-primary" : "text-destructive"}`} />

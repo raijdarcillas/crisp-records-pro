@@ -15,7 +15,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import bizfriendLogo from "@/assets/bizfriend-logo.png";
 
-const TOTAL_STEPS = 8;
+const TOTAL_STEPS = 7;
 
 const slideVariants = {
   enter: (dir: number) => ({ x: dir > 0 ? 300 : -300, opacity: 0 }),
@@ -28,13 +28,13 @@ interface OnboardingFlowProps {
 }
 
 const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
-  const { user, refreshProfile } = useAuth();
+  const { user, profile, refreshProfile } = useAuth();
   const [step, setStep] = useState(1);
   const [direction, setDirection] = useState(1);
   const [saving, setSaving] = useState(false);
 
   const [businessName, setBusinessName] = useState("");
-  const [ownerName, setOwnerName] = useState("");
+  const [ownerName] = useState(profile?.owner_name || profile?.display_name || "");
   const [location, setLocation] = useState("");
   const [currency, setCurrency] = useState("PHP");
   const [salesCategories, setSalesCategories] = useState<Category[]>([]);
@@ -43,7 +43,7 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (step >= 2 && step <= 4) {
+    if (step >= 2 && step <= 3) {
       setTimeout(() => inputRef.current?.focus(), 350);
     }
   }, [step]);
@@ -53,9 +53,8 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
 
   const canProceed = () => {
     if (step === 2) return businessName.trim().length > 0;
-    if (step === 3) return ownerName.trim().length > 0;
-    if (step === 6) return salesCategories.length >= 1;
-    if (step === 7) return expenseCategories.length >= 1;
+    if (step === 5) return salesCategories.length >= 1;
+    if (step === 6) return expenseCategories.length >= 1;
     return true;
   };
 
@@ -124,23 +123,6 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
       case 3:
         return (
           <div className="w-full px-2">
-            <h2 className="text-xl font-bold text-foreground">And your name? 👋</h2>
-            <p className="mt-1 text-sm text-muted-foreground">So we know who's running the show!</p>
-            <input
-              ref={inputRef}
-              value={ownerName}
-              onChange={(e) => setOwnerName(e.target.value)}
-              placeholder="e.g. Maria Santos"
-              maxLength={100}
-              className="mt-6 w-full rounded-2xl bg-card py-3.5 px-4 text-sm text-foreground placeholder-muted-foreground/60 outline-none ring-1 ring-border focus:ring-2 focus:ring-primary"
-              onKeyDown={(e) => e.key === "Enter" && canProceed() && goNext()}
-            />
-          </div>
-        );
-
-      case 4:
-        return (
-          <div className="w-full px-2">
             <h2 className="text-xl font-bold text-foreground">Where are you based? 📍</h2>
             <p className="mt-1 text-sm text-muted-foreground">City, town, or country — whatever works!</p>
             <div className="relative mt-6">
@@ -159,7 +141,7 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
           </div>
         );
 
-      case 5:
+      case 4:
         return (
           <div className="w-full px-2">
             <h2 className="text-xl font-bold text-foreground">Pick your currency 💰</h2>
@@ -185,7 +167,7 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
           </div>
         );
 
-      case 6:
+      case 5:
         return (
           <OnboardingCategoryStep
             title="Sales categories"
@@ -198,7 +180,7 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
           />
         );
 
-      case 7:
+      case 6:
         return (
           <OnboardingCategoryStep
             title="Expense categories"
@@ -211,7 +193,7 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
           />
         );
 
-      case 8:
+      case 7:
         return (
           <div className="w-full px-2">
             <div className="flex items-center gap-3 mb-5">
@@ -287,7 +269,7 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
           </Button>
         )}
 
-        {step >= 4 && step < TOTAL_STEPS && step !== 6 && step !== 7 && (
+        {step >= 3 && step < TOTAL_STEPS && step !== 5 && step !== 6 && (
           <button onClick={goNext} className="mt-3 w-full text-center text-xs font-medium text-muted-foreground">
             Skip for now
           </button>
