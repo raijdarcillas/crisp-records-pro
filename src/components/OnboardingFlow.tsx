@@ -167,7 +167,7 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
           </div>
         );
 
-      case 6:
+      case 5:
         return (
           <OnboardingCategoryStep
             title="Sales categories"
@@ -180,7 +180,7 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
           />
         );
 
-      case 7:
+      case 6:
         return (
           <OnboardingCategoryStep
             title="Expense categories"
@@ -193,7 +193,7 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
           />
         );
 
-      case 8:
+      case 7:
         return (
           <div className="w-full px-2">
             <div className="flex items-center gap-3 mb-5">
@@ -269,7 +269,7 @@ const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
           </Button>
         )}
 
-        {step >= 4 && step < TOTAL_STEPS && step !== 6 && step !== 7 && (
+        {step >= 3 && step < TOTAL_STEPS && step !== 5 && step !== 6 && (
           <button onClick={goNext} className="mt-3 w-full text-center text-xs font-medium text-muted-foreground">
             Skip for now
           </button>
