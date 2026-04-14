@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft, Save, User, Building2, MapPin, Phone, Mail } from "lucide-react";
+import { ArrowLeft, Save, User, Building2, MapPin, Phone, Mail, LogOut } from "lucide-react";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
