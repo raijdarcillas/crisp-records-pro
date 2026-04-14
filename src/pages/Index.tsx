@@ -1,4 +1,5 @@
 import { useState, useCallback } from "react";
+import { TimelineState } from "@/hooks/useTimelineFilter";
 import { AnimatePresence } from "framer-motion";
 import AppHeader from "@/components/AppHeader";
 import BottomNav from "@/components/BottomNav";
@@ -20,6 +21,11 @@ const Index = () => {
   const [lastAmount, setLastAmount] = useState("0");
   const [lastType, setLastType] = useState<"sale" | "expense">("sale");
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
+  const [timeline, setTimeline] = useState<TimelineState>({
+    option: "daily",
+    customStart: undefined,
+    customEnd: undefined,
+  });
 
   const handleMadeSale = useCallback(() => {
     setEditingTransaction(null);
@@ -73,7 +79,7 @@ const Index = () => {
           />
         );
       case "insight":
-        return <InsightsScreen />;
+        return <InsightsScreen timeline={timeline} setTimeline={setTimeline} />;
       case "settings":
         return <ProfileScreen onClose={() => setActiveTab("ledger")} inline />;
     }

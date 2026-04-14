@@ -47,12 +47,18 @@ const getRange = (option: TimelineOption, customStart?: Date, customEnd?: Date):
   }
 };
 
-export const useTimelineFilter = () => {
-  const [timeline, setTimeline] = useState<TimelineState>({
+export const useTimelineFilter = (
+  externalTimeline?: TimelineState,
+  externalSetTimeline?: React.Dispatch<React.SetStateAction<TimelineState>>,
+) => {
+  const [internalTimeline, internalSetTimeline] = useState<TimelineState>({
     option: "daily",
     customStart: undefined,
     customEnd: undefined,
   });
+
+  const timeline = externalTimeline ?? internalTimeline;
+  const setTimeline = externalSetTimeline ?? internalSetTimeline;
 
   const { data: allTransactions, isLoading } = useTransactions();
 
