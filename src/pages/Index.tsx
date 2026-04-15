@@ -87,7 +87,7 @@ const Index = () => {
 
   return (
     <div className="mx-auto min-h-screen max-w-lg bg-background">
-      {activeTab !== "settings" && <AppHeader />}
+      <AppHeader />
       {renderTab()}
       <BottomNav active={activeTab} onTabChange={setActiveTab} />
 
