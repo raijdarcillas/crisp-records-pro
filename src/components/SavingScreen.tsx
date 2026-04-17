@@ -11,8 +11,8 @@ const SavingScreen = ({ onComplete }: SavingScreenProps) => {
   const [step, setStep] = useState<"verification" | "encrypting">("verification");
 
   useEffect(() => {
-    const t1 = setTimeout(() => setStep("encrypting"), 1500);
-    const t2 = setTimeout(onComplete, 3500);
+    const t1 = setTimeout(() => setStep("encrypting"), 400);
+    const t2 = setTimeout(onComplete, 900);
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, [onComplete]);
 
@@ -55,7 +55,7 @@ const SavingScreen = ({ onComplete }: SavingScreenProps) => {
             <motion.div
               initial={{ width: "0%" }}
               animate={{ width: "100%" }}
-              transition={{ duration: 3.2, ease: "easeInOut" }}
+              transition={{ duration: 0.85, ease: "easeInOut" }}
               className="h-full rounded-full bg-gradient-to-r from-primary to-primary-container"
             />
           </div>
