@@ -149,7 +149,7 @@ const OnboardingCategoryStep = ({
                       <p className="text-xs font-medium text-muted-foreground mb-2 px-1">
                         Pick an icon
                       </p>
-                      <div className="grid grid-cols-7 gap-1">
+                      <div className="grid grid-cols-6 gap-1">
                         {AVAILABLE_ICONS.map((ic) => {
                           const Ic = ic.icon;
                           const isCurrent = cat.icon === ic.id;
