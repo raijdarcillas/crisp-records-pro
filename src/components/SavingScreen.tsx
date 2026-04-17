@@ -16,10 +16,6 @@ const SavingScreen = ({ onComplete }: SavingScreenProps) => {
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, [onComplete]);
 
-  useEffect(() => {
-    // Animate progress bar duration matches total time below
-  }, []);
-
   return (
     <motion.div
       initial={{ opacity: 0 }}
