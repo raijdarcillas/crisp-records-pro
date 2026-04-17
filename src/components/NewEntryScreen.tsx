@@ -101,7 +101,7 @@ const NewEntryScreen = ({ defaultType = "expense", onClose, onSave, editTransact
       animate={{ y: 0 }}
       exit={{ y: "100%" }}
       transition={{ type: "spring", damping: 30, stiffness: 300 }}
-      className="fixed inset-0 z-50 flex flex-col bg-background"
+      className="fixed inset-0 z-50 mx-auto flex max-w-lg flex-col bg-background"
     >
       {/* Header */}
       <div className="flex items-center justify-between px-5 py-4">
@@ -196,7 +196,7 @@ const NewEntryScreen = ({ defaultType = "expense", onClose, onSave, editTransact
       </div>
 
       {/* Bottom Actions */}
-      <div className="fixed bottom-0 left-0 right-0 bg-background px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3">
+      <div className="absolute bottom-0 left-0 right-0 bg-background px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3">
         <button
           onClick={handleSave}
           disabled={saving}

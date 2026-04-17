@@ -31,7 +31,7 @@ const SuccessScreen = ({ amount, type, onViewLedger }: SuccessScreenProps) => {
     <motion.div
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
-      className="fixed inset-0 z-50 flex flex-col bg-background"
+      className="fixed inset-0 z-50 mx-auto flex max-w-lg flex-col bg-background"
     >
       <div className="flex-1 overflow-y-auto px-5 pb-28 pt-16">
         <div className="flex flex-col items-center text-center">
