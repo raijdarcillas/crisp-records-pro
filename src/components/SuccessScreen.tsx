@@ -79,7 +79,7 @@ const SuccessScreen = ({ amount, type, onViewLedger }: SuccessScreenProps) => {
         </motion.div>
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 bg-background px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3">
+      <div className="absolute bottom-0 left-0 right-0 bg-background px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3">
         <button
           onClick={onViewLedger}
           className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-primary to-primary-container py-4 text-base font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-transform active:scale-[0.98]"
