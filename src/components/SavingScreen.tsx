@@ -11,10 +11,14 @@ const SavingScreen = ({ onComplete }: SavingScreenProps) => {
   const [step, setStep] = useState<"verification" | "encrypting">("verification");
 
   useEffect(() => {
-    const t1 = setTimeout(() => setStep("encrypting"), 1500);
-    const t2 = setTimeout(onComplete, 3500);
+    const t1 = setTimeout(() => setStep("encrypting"), 400);
+    const t2 = setTimeout(onComplete, 900);
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, [onComplete]);
+
+  useEffect(() => {
+    // Animate progress bar duration matches total time below
+  }, []);
 
   return (
     <motion.div
