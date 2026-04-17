@@ -59,7 +59,7 @@ const SavingScreen = ({ onComplete }: SavingScreenProps) => {
             <motion.div
               initial={{ width: "0%" }}
               animate={{ width: "100%" }}
-              transition={{ duration: 3.2, ease: "easeInOut" }}
+              transition={{ duration: 0.85, ease: "easeInOut" }}
               className="h-full rounded-full bg-gradient-to-r from-primary to-primary-container"
             />
           </div>
